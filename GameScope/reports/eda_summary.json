@@ -1,0 +1,46 @@
+{
+    "project": "GameScope",
+    "analysis": "Exploratory Data Analysis",
+    "dataset_records": 16717,
+    "unique_game_titles": 11562,
+    "unique_platforms": 31,
+    "unique_genres": 12,
+    "unique_publishers": 579,
+    "global_sales": {
+        "total_millions": 8917.88,
+        "mean_millions": 0.5335,
+        "median_millions": 0.17,
+        "maximum_millions": 82.53,
+        "minimum_millions": 0.01,
+        "skewness": 17.3794
+    },
+    "top_genre": "Action",
+    "top_genre_sales_millions": 1745.27,
+    "top_platform": "PS2",
+    "top_platform_sales_millions": 1255.64,
+    "top_publisher": "Nintendo",
+    "top_publisher_sales_millions": 1788.81,
+    "top_game": "Wii Sports",
+    "top_game_sales_millions": 82.53,
+    "highest_sales_region": "NA_Sales",
+    "highest_sales_year": 2008,
+    "highest_year_sales_millions": 671.79,
+    "critic_score_sales_spearman_correlation": 0.394,
+    "critic_score_valid_records": 8137,
+    "regional_sales": {
+        "NA_Sales": 4400.84,
+        "EU_Sales": 2424.14,
+        "JP_Sales": 1297.4,
+        "Other_Sales": 791.26
+    },
+    "data_notes": [
+        "Sales values are expressed in millions.",
+        "Each record represents a game-platform observation.",
+        "Game titles may appear on multiple platforms.",
+        "The top game leaderboard aggregates sales across platforms.",
+        "Missing release years are excluded from year-based analysis.",
+        "Unknown publishers and genres are excluded from their respective category comparisons.",
+        "Correlation describes association and does not establish causation.",
+        "Regional sales columns are components of global sales and should not be used as prediction features for global sales."
+    ]
+}

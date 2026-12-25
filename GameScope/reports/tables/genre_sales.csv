@@ -1,0 +1,13 @@
+Genre,total_global_sales_millions,record_count,unique_game_titles
+Action,1745.27,3370,1958
+Sports,1332.0,2348,1379
+Shooter,1052.94,1323,825
+Role-Playing,934.4,1500,1227
+Platform,828.08,888,588
+Misc,803.18,1750,1330
+Racing,728.9,1249,772
+Fighting,447.48,849,613
+Simulation,390.42,874,730
+Puzzle,243.02,580,498
+Adventure,237.69,1303,1062
+Strategy,174.5,683,585
