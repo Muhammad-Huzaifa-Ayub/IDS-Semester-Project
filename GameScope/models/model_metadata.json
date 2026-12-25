@@ -1,0 +1,75 @@
+{
+    "project": "GameScope",
+    "model_type": "RandomForestRegressor",
+    "model_file": "random_forest_sales_pipeline.joblib",
+    "target": "Global_Sales",
+    "target_unit": "millions, as provided by the dataset",
+    "feature_names": [
+        "Platform",
+        "Genre",
+        "Year_of_Release",
+        "Publisher",
+        "Developer"
+    ],
+    "input_schema": {
+        "type": "object",
+        "required": [
+            "Platform",
+            "Genre",
+            "Year_of_Release",
+            "Publisher",
+            "Developer"
+        ],
+        "additionalProperties": false,
+        "properties": {
+            "Platform": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "nullable": true,
+                "description": "Game platform, for example PS4 or Wii."
+            },
+            "Genre": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "nullable": true,
+                "description": "Game genre."
+            },
+            "Year_of_Release": {
+                "type": [
+                    "number",
+                    "null"
+                ],
+                "nullable": true,
+                "description": "Game release year."
+            },
+            "Publisher": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "nullable": true,
+                "description": "Game publisher."
+            },
+            "Developer": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "nullable": true,
+                "description": "Game developer."
+            }
+        }
+    },
+    "preprocessing": {
+        "numeric": "Median imputation",
+        "categorical": "Constant Unknown imputation followed by OneHotEncoder(handle_unknown='ignore')"
+    },
+    "random_state": 42,
+    "python_version": "3.12.8",
+    "scikit_learn_version": "1.10.0",
+    "joblib_version": "1.6.0"
+}

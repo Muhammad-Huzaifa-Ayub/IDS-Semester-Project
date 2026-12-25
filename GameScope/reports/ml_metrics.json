@@ -1,0 +1,60 @@
+{
+    "project": "GameScope",
+    "analysis": "Machine Learning - Global Sales Regression",
+    "target_variable": "Global_Sales",
+    "target_unit": "millions, as provided by the dataset",
+    "dataset": {
+        "source_file": "C:\\Users\\Hamza Pc\\Desktop\\IDS-Semester-Project\\GameScope\\data\\processed\\cleaned_games.csv",
+        "rows_loaded": 16717,
+        "usable_rows": 16717,
+        "rows_dropped_due_to_missing_or_invalid_target": 0,
+        "target_skewness": 17.379414082230102
+    },
+    "split": {
+        "strategy": "GroupShuffleSplit using normalized game Name",
+        "requested_test_size": 0.2,
+        "random_state": 42,
+        "training_rows": 13405,
+        "testing_rows": 3312,
+        "training_unique_titles": 9249,
+        "testing_unique_titles": 2313,
+        "title_overlap": 0
+    },
+    "features": [
+        "Platform",
+        "Genre",
+        "Year_of_Release",
+        "Publisher",
+        "Developer"
+    ],
+    "excluded_features": [
+        "Critic_Count",
+        "Critic_Score",
+        "EU_Sales",
+        "Global_Sales",
+        "JP_Sales",
+        "NA_Sales",
+        "Other_Sales",
+        "User_Count",
+        "User_Score"
+    ],
+    "missing_values_before_preprocessing": {
+        "Platform": 0,
+        "Genre": 0,
+        "Year_of_Release": 269,
+        "Publisher": 0,
+        "Developer": 0
+    },
+    "models": {
+        "DummyRegressor_Median": {
+            "MAE": 0.4777445652173913,
+            "RMSE": 1.5315519839263045,
+            "R2": -0.06475472308094155
+        },
+        "RandomForestRegressor": {
+            "MAE": 0.5246719041782019,
+            "RMSE": 1.3831776654728918,
+            "R2": 0.13155558589454053
+        }
+    }
+}
