@@ -1,0 +1,1 @@
+"""GameScope semester project package."""

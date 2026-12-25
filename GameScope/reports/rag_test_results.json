@@ -1,0 +1,647 @@
+{
+  "project": "GameScope",
+  "test_suite": "RAG verification",
+  "created_at_utc": "2026-12-25T16:25:37.699309+00:00",
+  "status": "success",
+  "llm_mode": "enabled",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "indexed_documents": 17429,
+  "checks_passed": 48,
+  "checks_failed": 0,
+  "checks": [
+    {
+      "name": "All required Step 1-4 knowledge sources exist",
+      "status": "PASS",
+      "details": "All 13 source files found"
+    },
+    {
+      "name": "FAISS index, document store and metadata are saved",
+      "status": "PASS",
+      "details": "All three index files found"
+    },
+    {
+      "name": "Index metadata records document counts and all source files",
+      "status": "PASS",
+      "details": "17,429 documents from 13 sources"
+    },
+    {
+      "name": "Knowledge documents and chunking were completed during index build",
+      "status": "PASS",
+      "details": "chunk_size=800, chunk_overlap=120"
+    },
+    {
+      "name": "Every source file contributed at least one searchable document",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Saved FAISS index reloads with the expected vector count",
+      "status": "PASS",
+      "details": "loaded=17,429, metadata=17,429"
+    },
+    {
+      "name": "Retrieval returns documents for: Which video game has the highest global sales in this dataset?",
+      "status": "PASS",
+      "details": "5 documents retrieved"
+    },
+    {
+      "name": "Retrieved source metadata is valid for: Which video game has the highest global sales in this dataset?",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Relevant aggregate/report source is prioritized for: Which video game has the highest global sales in this dataset?",
+      "status": "PASS",
+      "details": "Found: reports/tables/top_games.csv"
+    },
+    {
+      "name": "Retrieval returns documents for: Which genre has the highest total sales?",
+      "status": "PASS",
+      "details": "5 documents retrieved"
+    },
+    {
+      "name": "Retrieved source metadata is valid for: Which genre has the highest total sales?",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Relevant aggregate/report source is prioritized for: Which genre has the highest total sales?",
+      "status": "PASS",
+      "details": "Found: reports/tables/genre_sales.csv"
+    },
+    {
+      "name": "Retrieval returns documents for: Which platform performs strongly in global sales?",
+      "status": "PASS",
+      "details": "5 documents retrieved"
+    },
+    {
+      "name": "Retrieved source metadata is valid for: Which platform performs strongly in global sales?",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Relevant aggregate/report source is prioritized for: Which platform performs strongly in global sales?",
+      "status": "PASS",
+      "details": "Found: reports/tables/platform_sales.csv"
+    },
+    {
+      "name": "Retrieval returns documents for: Which region has the highest sales?",
+      "status": "PASS",
+      "details": "5 documents retrieved"
+    },
+    {
+      "name": "Retrieved source metadata is valid for: Which region has the highest sales?",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Relevant aggregate/report source is prioritized for: Which region has the highest sales?",
+      "status": "PASS",
+      "details": "Found: reports/eda_findings.md, reports/tables/regional_sales.csv"
+    },
+    {
+      "name": "Retrieval returns documents for: What is the relationship between critic scores and global sales according to the EDA results?",
+      "status": "PASS",
+      "details": "5 documents retrieved"
+    },
+    {
+      "name": "Retrieved source metadata is valid for: What is the relationship between critic scores and global sales according to the EDA results?",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Relevant aggregate/report source is prioritized for: What is the relationship between critic scores and global sales according to the EDA results?",
+      "status": "PASS",
+      "details": "Found: reports/tables/correlation_matrix.csv"
+    },
+    {
+      "name": "Retrieval returns documents for: What are the limitations of the Random Forest sales prediction model?",
+      "status": "PASS",
+      "details": "5 documents retrieved"
+    },
+    {
+      "name": "Retrieved source metadata is valid for: What are the limitations of the Random Forest sales prediction model?",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Relevant aggregate/report source is prioritized for: What are the limitations of the Random Forest sales prediction model?",
+      "status": "PASS",
+      "details": "Found: reports/ml_findings.md"
+    },
+    {
+      "name": "Retrieval returns documents for: What does a positive R2 score indicate in the model evaluation?",
+      "status": "PASS",
+      "details": "5 documents retrieved"
+    },
+    {
+      "name": "Retrieved source metadata is valid for: What does a positive R2 score indicate in the model evaluation?",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Relevant aggregate/report source is prioritized for: What does a positive R2 score indicate in the model evaluation?",
+      "status": "PASS",
+      "details": "Found: reports/ml_findings.md, reports/ml_metrics.json"
+    },
+    {
+      "name": "Live answer generated: Which video game has the highest global sales in this dataset?",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Live answer has structured output: Which video game has the highest global sales in this dataset?",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Live citations map only to retrieved sources: Which video game has the highest global sales in this dataset?",
+      "status": "PASS",
+      "details": "citations=['S1', 'S2', 'S3', 'S4', 'S5'], available=['S1', 'S2', 'S3', 'S4', 'S5']"
+    },
+    {
+      "name": "Live answer generated: Which genre has the highest total sales?",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Live answer has structured output: Which genre has the highest total sales?",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Live citations map only to retrieved sources: Which genre has the highest total sales?",
+      "status": "PASS",
+      "details": "citations=['S1'], available=['S1', 'S2', 'S3', 'S4', 'S5']"
+    },
+    {
+      "name": "Live answer generated: Which platform performs strongly in global sales?",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Live answer has structured output: Which platform performs strongly in global sales?",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Live citations map only to retrieved sources: Which platform performs strongly in global sales?",
+      "status": "PASS",
+      "details": "citations=['S1', 'S2', 'S3', 'S4', 'S5'], available=['S1', 'S2', 'S3', 'S4', 'S5']"
+    },
+    {
+      "name": "Live answer generated: Which region has the highest sales?",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Live answer has structured output: Which region has the highest sales?",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Live citations map only to retrieved sources: Which region has the highest sales?",
+      "status": "PASS",
+      "details": "citations=['S1', 'S2', 'S3', 'S4', 'S5'], available=['S1', 'S2', 'S3', 'S4', 'S5']"
+    },
+    {
+      "name": "Live answer generated: What is the relationship between critic scores and global sales according to the EDA results?",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Live answer has structured output: What is the relationship between critic scores and global sales according to the EDA results?",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Live citations map only to retrieved sources: What is the relationship between critic scores and global sales according to the EDA results?",
+      "status": "PASS",
+      "details": "citations=['S1'], available=['S1', 'S2', 'S3', 'S4', 'S5']"
+    },
+    {
+      "name": "Live answer generated: What are the limitations of the Random Forest sales prediction model?",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Live answer has structured output: What are the limitations of the Random Forest sales prediction model?",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Live citations map only to retrieved sources: What are the limitations of the Random Forest sales prediction model?",
+      "status": "PASS",
+      "details": "citations=['S1', 'S2', 'S3'], available=['S1', 'S2', 'S3', 'S4', 'S5']"
+    },
+    {
+      "name": "Live answer generated: What does a positive R2 score indicate in the model evaluation?",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Live answer has structured output: What does a positive R2 score indicate in the model evaluation?",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Live citations map only to retrieved sources: What does a positive R2 score indicate in the model evaluation?",
+      "status": "PASS",
+      "details": "citations=['S1'], available=['S1', 'S2', 'S3', 'S4', 'S5']"
+    }
+  ],
+  "local_queries": [
+    {
+      "question": "Which video game has the highest global sales in this dataset?",
+      "retrieved_documents": 5,
+      "source_files": [
+        "reports/tables/top_games.csv"
+      ],
+      "expected_sources": [
+        "top_games.csv"
+      ],
+      "expected_source_found": true,
+      "source_metadata_valid": true
+    },
+    {
+      "question": "Which genre has the highest total sales?",
+      "retrieved_documents": 5,
+      "source_files": [
+        "reports/tables/genre_sales.csv"
+      ],
+      "expected_sources": [
+        "genre_sales.csv"
+      ],
+      "expected_source_found": true,
+      "source_metadata_valid": true
+    },
+    {
+      "question": "Which platform performs strongly in global sales?",
+      "retrieved_documents": 5,
+      "source_files": [
+        "reports/tables/platform_sales.csv"
+      ],
+      "expected_sources": [
+        "platform_sales.csv"
+      ],
+      "expected_source_found": true,
+      "source_metadata_valid": true
+    },
+    {
+      "question": "Which region has the highest sales?",
+      "retrieved_documents": 5,
+      "source_files": [
+        "reports/eda_findings.md",
+        "reports/tables/regional_sales.csv"
+      ],
+      "expected_sources": [
+        "regional_sales.csv"
+      ],
+      "expected_source_found": true,
+      "source_metadata_valid": true
+    },
+    {
+      "question": "What is the relationship between critic scores and global sales according to the EDA results?",
+      "retrieved_documents": 5,
+      "source_files": [
+        "reports/tables/correlation_matrix.csv"
+      ],
+      "expected_sources": [
+        "correlation_matrix.csv",
+        "eda_summary.json",
+        "eda_findings.md"
+      ],
+      "expected_source_found": true,
+      "source_metadata_valid": true
+    },
+    {
+      "question": "What are the limitations of the Random Forest sales prediction model?",
+      "retrieved_documents": 5,
+      "source_files": [
+        "reports/ml_findings.md"
+      ],
+      "expected_sources": [
+        "ml_findings.md"
+      ],
+      "expected_source_found": true,
+      "source_metadata_valid": true
+    },
+    {
+      "question": "What does a positive R2 score indicate in the model evaluation?",
+      "retrieved_documents": 5,
+      "source_files": [
+        "reports/ml_findings.md",
+        "reports/ml_metrics.json"
+      ],
+      "expected_sources": [
+        "ml_findings.md",
+        "ml_metrics.json"
+      ],
+      "expected_source_found": true,
+      "source_metadata_valid": true
+    }
+  ],
+  "live_llm_tests": [
+    {
+      "question": "Which video game has the highest global sales in this dataset?",
+      "answer": "The video game with the highest global sales in this dataset is **Wii Sports**, with total global sales of 82.53 million units【S1】.\n\nRetrieved evidence: [S1], [S2], [S3], [S4], [S5].",
+      "retrieved_documents": 5,
+      "sources": [
+        {
+          "citation_id": "S1",
+          "source_id": "b495016cb4bcba9328623898da8ff77f",
+          "source_file": "reports/tables/top_games.csv",
+          "source_reference": "reports/tables/top_games.csv#row=2",
+          "excerpt": "Analytical table: top_games.csv\nTable purpose: GameScope top games analysis.\nSales measurements are expressed in millions where the column represents sales.\nName: Wii Sports\ntotal_global_sales_millions: 82.53\nplatform_count: 1\nrecord_count: 1"
+        },
+        {
+          "citation_id": "S2",
+          "source_id": "8c95f3fd72009615eb8b66106dd61d3a",
+          "source_file": "reports/tables/top_games.csv",
+          "source_reference": "reports/tables/top_games.csv#row=3",
+          "excerpt": "Analytical table: top_games.csv\nTable purpose: GameScope top games analysis.\nSales measurements are expressed in millions where the column represents sales.\nName: Grand Theft Auto V\ntotal_global_sales_millions: 56.57\nplatform_count: 5\nrecord_count: 5"
+        },
+        {
+          "citation_id": "S3",
+          "source_id": "a9f0a2739464c0efee4e2ffe289e00fa",
+          "source_file": "reports/tables/top_games.csv",
+          "source_reference": "reports/tables/top_games.csv#row=4",
+          "excerpt": "Analytical table: top_games.csv\nTable purpose: GameScope top games analysis.\nSales measurements are expressed in millions where the column represents sales.\nName: Super Mario Bros.\ntotal_global_sales_millions: 45.31\nplatform_count: 2\nrecord_count: 2"
+        },
+        {
+          "citation_id": "S4",
+          "source_id": "7a818533d0e76b4748f0d2d4739a7e5b",
+          "source_file": "reports/tables/top_games.csv",
+          "source_reference": "reports/tables/top_games.csv#row=5",
+          "excerpt": "Analytical table: top_games.csv\nTable purpose: GameScope top games analysis.\nSales measurements are expressed in millions where the column represents sales.\nName: Tetris\ntotal_global_sales_millions: 35.84\nplatform_count: 2\nrecord_count: 2"
+        },
+        {
+          "citation_id": "S5",
+          "source_id": "8b3e6d69a38c8d4c18afa40d7afb0407",
+          "source_file": "reports/tables/top_games.csv",
+          "source_reference": "reports/tables/top_games.csv#row=6",
+          "excerpt": "Analytical table: top_games.csv\nTable purpose: GameScope top games analysis.\nSales measurements are expressed in millions where the column represents sales.\nName: Mario Kart Wii\ntotal_global_sales_millions: 35.52\nplatform_count: 1\nrecord_count: 1"
+        }
+      ],
+      "citations_valid": true
+    },
+    {
+      "question": "Which genre has the highest total sales?",
+      "answer": "The genre with the highest total global sales is **Action**, with 1,745.27 million units sold. [S1]",
+      "retrieved_documents": 5,
+      "sources": [
+        {
+          "citation_id": "S1",
+          "source_id": "dc33aa6f8d51ed8a63a9234492b1b777",
+          "source_file": "reports/tables/genre_sales.csv",
+          "source_reference": "reports/tables/genre_sales.csv#row=2",
+          "excerpt": "Analytical table: genre_sales.csv\nTable purpose: GameScope genre sales analysis.\nSales measurements are expressed in millions where the column represents sales.\nGenre: Action\ntotal_global_sales_millions: 1745.27\nrecord_count: 3370\nunique_game_titles: 1958"
+        },
+        {
+          "citation_id": "S2",
+          "source_id": "a3f6bc53bfcb20012de84311f56e6575",
+          "source_file": "reports/tables/genre_sales.csv",
+          "source_reference": "reports/tables/genre_sales.csv#row=12",
+          "excerpt": "Analytical table: genre_sales.csv\nTable purpose: GameScope genre sales analysis.\nSales measurements are expressed in millions where the column represents sales.\nGenre: Adventure\ntotal_global_sales_millions: 237.69\nrecord_count: 1303\nunique_game_titles: 1062"
+        },
+        {
+          "citation_id": "S3",
+          "source_id": "3730bbb0c7f88b4b49763af7bc41c97c",
+          "source_file": "reports/tables/genre_sales.csv",
+          "source_reference": "reports/tables/genre_sales.csv#row=11",
+          "excerpt": "Analytical table: genre_sales.csv\nTable purpose: GameScope genre sales analysis.\nSales measurements are expressed in millions where the column represents sales.\nGenre: Puzzle\ntotal_global_sales_millions: 243.02\nrecord_count: 580\nunique_game_titles: 498"
+        },
+        {
+          "citation_id": "S4",
+          "source_id": "aed99cb3ee6f6b8637ca8c81d50fbdb0",
+          "source_file": "reports/tables/genre_sales.csv",
+          "source_reference": "reports/tables/genre_sales.csv#row=9",
+          "excerpt": "Analytical table: genre_sales.csv\nTable purpose: GameScope genre sales analysis.\nSales measurements are expressed in millions where the column represents sales.\nGenre: Fighting\ntotal_global_sales_millions: 447.48\nrecord_count: 849\nunique_game_titles: 613"
+        },
+        {
+          "citation_id": "S5",
+          "source_id": "7653afaf4e94738fdfe1495c3558738a",
+          "source_file": "reports/tables/genre_sales.csv",
+          "source_reference": "reports/tables/genre_sales.csv#row=5",
+          "excerpt": "Analytical table: genre_sales.csv\nTable purpose: GameScope genre sales analysis.\nSales measurements are expressed in millions where the column represents sales.\nGenre: Role-Playing\ntotal_global_sales_millions: 934.4\nrecord_count: 1500\nunique_game_titles: 1227"
+        }
+      ],
+      "citations_valid": true
+    },
+    {
+      "question": "Which platform performs strongly in global sales?",
+      "answer": "The platform with the strongest performance in global sales is the **PlayStation 2 (PS2)**, with total global sales of **1,255.64 million units**【S1】. This figure is higher than the global sales totals reported for the other platforms in the dataset (X360, PS3, Wii, and DS).\n\nRetrieved evidence: [S1], [S2], [S3], [S4], [S5].",
+      "retrieved_documents": 5,
+      "sources": [
+        {
+          "citation_id": "S1",
+          "source_id": "8741a2475a639d30527dfd5def770d4c",
+          "source_file": "reports/tables/platform_sales.csv",
+          "source_reference": "reports/tables/platform_sales.csv#row=2",
+          "excerpt": "Analytical table: platform_sales.csv\nTable purpose: GameScope platform sales analysis.\nSales measurements are expressed in millions where the column represents sales.\nPlatform: PS2\ntotal_global_sales_millions: 1255.64\nrecord_count: 2161\nunique_game_titles: 2161"
+        },
+        {
+          "citation_id": "S2",
+          "source_id": "1e4889e40391f832654d0d9cbf48e7db",
+          "source_file": "reports/tables/platform_sales.csv",
+          "source_reference": "reports/tables/platform_sales.csv#row=3",
+          "excerpt": "Analytical table: platform_sales.csv\nTable purpose: GameScope platform sales analysis.\nSales measurements are expressed in millions where the column represents sales.\nPlatform: X360\ntotal_global_sales_millions: 971.63\nrecord_count: 1262\nunique_game_titles: 1261"
+        },
+        {
+          "citation_id": "S3",
+          "source_id": "b063550169b462eaadd3ef999eb2df75",
+          "source_file": "reports/tables/platform_sales.csv",
+          "source_reference": "reports/tables/platform_sales.csv#row=4",
+          "excerpt": "Analytical table: platform_sales.csv\nTable purpose: GameScope platform sales analysis.\nSales measurements are expressed in millions where the column represents sales.\nPlatform: PS3\ntotal_global_sales_millions: 939.43\nrecord_count: 1331\nunique_game_titles: 1329"
+        },
+        {
+          "citation_id": "S4",
+          "source_id": "097aeffe3a2c871e1374be86e8b8b1ea",
+          "source_file": "reports/tables/platform_sales.csv",
+          "source_reference": "reports/tables/platform_sales.csv#row=5",
+          "excerpt": "Analytical table: platform_sales.csv\nTable purpose: GameScope platform sales analysis.\nSales measurements are expressed in millions where the column represents sales.\nPlatform: Wii\ntotal_global_sales_millions: 908.13\nrecord_count: 1320\nunique_game_titles: 1320"
+        },
+        {
+          "citation_id": "S5",
+          "source_id": "6d10bc3aa66514f518276762ce229c57",
+          "source_file": "reports/tables/platform_sales.csv",
+          "source_reference": "reports/tables/platform_sales.csv#row=6",
+          "excerpt": "Analytical table: platform_sales.csv\nTable purpose: GameScope platform sales analysis.\nSales measurements are expressed in millions where the column represents sales.\nPlatform: DS\ntotal_global_sales_millions: 807.1\nrecord_count: 2152\nunique_game_titles: 2152"
+        }
+      ],
+      "citations_valid": true
+    },
+    {
+      "question": "Which region has the highest sales?",
+      "answer": "The region with the highest recorded sales is **NA_Sales** (North America) with 4,400.84 million units sold【S3】【S5】.\n\nRetrieved evidence: [S1], [S2], [S3], [S4], [S5].",
+      "retrieved_documents": 5,
+      "sources": [
+        {
+          "citation_id": "S1",
+          "source_id": "c21ee8c5f053c7be9805325d4853fd72",
+          "source_file": "reports/tables/regional_sales.csv",
+          "source_reference": "reports/tables/regional_sales.csv#row=3",
+          "excerpt": "Analytical table: regional_sales.csv\nTable purpose: GameScope regional sales analysis.\nSales measurements are expressed in millions where the column represents sales.\nRegion: EU_Sales\nTotal_Sales_Millions: 2424.1400000000003"
+        },
+        {
+          "citation_id": "S2",
+          "source_id": "b6ae01f5b3bc562ca885ab6172dcf90c",
+          "source_file": "reports/tables/regional_sales.csv",
+          "source_reference": "reports/tables/regional_sales.csv#row=5",
+          "excerpt": "Analytical table: regional_sales.csv\nTable purpose: GameScope regional sales analysis.\nSales measurements are expressed in millions where the column represents sales.\nRegion: Other_Sales\nTotal_Sales_Millions: 791.26"
+        },
+        {
+          "citation_id": "S3",
+          "source_id": "10e80adfed55482f64058c7db4e295e6",
+          "source_file": "reports/tables/regional_sales.csv",
+          "source_reference": "reports/tables/regional_sales.csv#row=2",
+          "excerpt": "Analytical table: regional_sales.csv\nTable purpose: GameScope regional sales analysis.\nSales measurements are expressed in millions where the column represents sales.\nRegion: NA_Sales\nTotal_Sales_Millions: 4400.84"
+        },
+        {
+          "citation_id": "S4",
+          "source_id": "88ba7b55ae0b0ae4ebf243ab49314ae0",
+          "source_file": "reports/tables/regional_sales.csv",
+          "source_reference": "reports/tables/regional_sales.csv#row=4",
+          "excerpt": "Analytical table: regional_sales.csv\nTable purpose: GameScope regional sales analysis.\nSales measurements are expressed in millions where the column represents sales.\nRegion: JP_Sales\nTotal_Sales_Millions: 1297.4"
+        },
+        {
+          "citation_id": "S5",
+          "source_id": "82b55345b0a3ba3fef5788406d3b8f4f",
+          "source_file": "reports/eda_findings.md",
+          "source_reference": "reports/eda_findings.md#chunk=3",
+          "excerpt": "## 4. Key Analytical Findings\n\n### Genre Analysis\n\nThe highest-selling genre by total recorded global sales\nis **Action**, with\n1745.270 million.\n\n### Platform Analysis\n\nThe highest-selling platform in the dataset is\n**PS2**, with\n1255.640 million.\n\n### Publisher Analysis\n\nThe leading publisher by total recorded global sales is\n**Nintendo**, with\n1788.810 million.\n\n### Game Analysis\n\nAfter aggregating records across platforms, the highest-selling\ngame title is **Wii Sports**, with\n82.530 million.\n\n### Regional Analysis\n\nThe region with the highest recorded sales is\n**NA_Sales**.\n\n### Annual Sa"
+        }
+      ],
+      "citations_valid": true
+    },
+    {
+      "question": "What is the relationship between critic scores and global sales according to the EDA results?",
+      "answer": "According to the exploratory data analysis, the correlation between **Critic_Score** and **Global_Sales** is **0.394** (expressed in millions). This indicates a moderate positive association: higher critic scores tend to be linked with higher global sales, but the relationship is not strong enough to imply causation. [S1]",
+      "retrieved_documents": 5,
+      "sources": [
+        {
+          "citation_id": "S1",
+          "source_id": "76da04763a64ca3e5465c68e049f0f06",
+          "source_file": "reports/tables/correlation_matrix.csv",
+          "source_reference": "reports/tables/correlation_matrix.csv#row=8",
+          "excerpt": "Analytical table: correlation_matrix.csv\nTable purpose: GameScope correlation matrix analysis.\nSales measurements are expressed in millions where the column represents sales.\nUnnamed: 0: Critic_Score\nYear_of_Release: 0.010561331789994\nNA_Sales: 0.3173088657789882 million\nEU_Sales: 0.3727332565956348 million\nJP_Sales: 0.2489257352410246 million\nOther_Sales: 0.338082463527301 million\nGlobal_Sales: 0.3940146948314642 million\nCritic_Score: 1.0\nCritic_Count: 0.4402786791983918\nUser_Score: 0.5361819203352135\nUser_Count: 0.4829811768117788"
+        },
+        {
+          "citation_id": "S2",
+          "source_id": "6a8418ef613d77733dde8ad0b56f8a98",
+          "source_file": "reports/tables/correlation_matrix.csv",
+          "source_reference": "reports/tables/correlation_matrix.csv#row=4",
+          "excerpt": "Analytical table: correlation_matrix.csv\nTable purpose: GameScope correlation matrix analysis.\nSales measurements are expressed in millions where the column represents sales.\nUnnamed: 0: EU_Sales\nYear_of_Release: -0.0654301880572864\nNA_Sales: 0.6790714813776415 million\nEU_Sales: 1.0 million\nJP_Sales: -0.1760188645264916 million\nOther_Sales: 0.7547567749596618 million\nGlobal_Sales: 0.6936071549770528 million\nCritic_Score: 0.3727332565956348\nCritic_Count: 0.3862696446389811\nUser_Score: 0.1220207956725939\nUser_Count: 0.4388705485977926"
+        },
+        {
+          "citation_id": "S3",
+          "source_id": "fc7e5f21a7b9fb2abd39213c815aea73",
+          "source_file": "reports/tables/correlation_matrix.csv",
+          "source_reference": "reports/tables/correlation_matrix.csv#row=7",
+          "excerpt": "Analytical table: correlation_matrix.csv\nTable purpose: GameScope correlation matrix analysis.\nSales measurements are expressed in millions where the column represents sales.\nUnnamed: 0: Global_Sales\nYear_of_Release: -0.161179446369613\nNA_Sales: 0.7948518027055127 million\nEU_Sales: 0.6936071549770528 million\nJP_Sales: 0.15304512901507 million\nOther_Sales: 0.8132010861185537 million\nGlobal_Sales: 1.0 million\nCritic_Score: 0.3940146948314642\nCritic_Count: 0.4084631882270652\nUser_Score: 0.150063413051691\nUser_Count: 0.3932320048774915"
+        },
+        {
+          "citation_id": "S4",
+          "source_id": "7df076665322fffb2274709d7bba4dc0",
+          "source_file": "reports/tables/correlation_matrix.csv",
+          "source_reference": "reports/tables/correlation_matrix.csv#row=3",
+          "excerpt": "Analytical table: correlation_matrix.csv\nTable purpose: GameScope correlation matrix analysis.\nSales measurements are expressed in millions where the column represents sales.\nUnnamed: 0: NA_Sales\nYear_of_Release: -0.1378306610014328\nNA_Sales: 1.0 million\nEU_Sales: 0.6790714813776415 million\nJP_Sales: -0.2310284167012656 million\nOther_Sales: 0.7782394005852851 million\nGlobal_Sales: 0.7948518027055127 million\nCritic_Score: 0.3173088657789882\nCritic_Count: 0.3433564790874733\nUser_Score: 0.1227899946876719\nUser_Count: 0.2647095763287029"
+        },
+        {
+          "citation_id": "S5",
+          "source_id": "ffb8ab44a4f405b055339c4dd2b8dcf3",
+          "source_file": "reports/tables/correlation_matrix.csv",
+          "source_reference": "reports/tables/correlation_matrix.csv#row=9",
+          "excerpt": "Analytical table: correlation_matrix.csv\nTable purpose: GameScope correlation matrix analysis.\nSales measurements are expressed in millions where the column represents sales.\nUnnamed: 0: Critic_Count\nYear_of_Release: 0.1747686026413278\nNA_Sales: 0.3433564790874733 million\nEU_Sales: 0.3862696446389811 million\nJP_Sales: 0.3386459837412707 million\nOther_Sales: 0.4112589584855361 million\nGlobal_Sales: 0.4084631882270652 million\nCritic_Score: 0.4402786791983918\nCritic_Count: 1.0\nUser_Score: 0.1957864224592522\nUser_Count: 0.5790637098681634"
+        }
+      ],
+      "citations_valid": true
+    },
+    {
+      "question": "What are the limitations of the Random Forest sales prediction model?",
+      "answer": "The Random Forest sales model has several documented limitations:\n\n* **Feature sparsity** – It uses only five attributes (Platform, Genre, Year_of_Release, Publisher, Developer). Marketing spend, price, pre‑orders, franchise recognition and release timing are not available, so the model cannot account for these strong sales drivers. [S2]  \n* **Missing publisher/developer data** – When publisher or developer information is unknown, the model imputes missing values rather than inferring them, which can reduce accuracy. [S2]  \n* **Historical bias** – The training data are historical; platform popularity and buying habits can shift over time, so the model may not reflect current market conditions. [S2]  \n* **Unpredictable blockbuster hits** – A small number of unusually successful titles are difficult to predict from basic metadata, leading to large errors for those games. [S2]  \n* **Evaluation scope** – The train/test split groups by title, preventing title overlap, but it is not a time‑based test of future market conditions, so future performance is uncertain. [S2]  \n* **Target skewness and metric limitations** – Sales are highly right‑skewed (skewness ≈ 17.4). Large commercial hits can disproportionately inflate RMSE, while MAE can hide errors for blockbuster titles; overall metrics may look reasonable even when individual predictions are inaccurate. [S1]  \n* **Limited extrapolation** – Random Forests generally do not extrapolate well beyond patterns observed in the training data, so predictions for games that fall outside the training distribution may be unreliable. [S1]  \n* **Feature leakage prevention** – The model deliberately excludes post‑release information (regional sales, critic/user scores) and target sales from the feature set, which means it cannot use these potentially informative signals. [S3]  \n\nThese points collectively highlight that the Random Forest model is constrained by feature availability, historical bias, skewed target distribution, and its inability to extrapolate beyond the training data.",
+      "retrieved_documents": 5,
+      "sources": [
+        {
+          "citation_id": "S1",
+          "source_id": "180ccda42bae3d8506ea035fd3a1b9c9",
+          "source_file": "reports/ml_findings.md",
+          "source_reference": "reports/ml_findings.md#chunk=6",
+          "excerpt": "## 7. Target Distribution and Error Limitations\n\nTarget skewness calculated from the usable dataset is\n**17.3794**.\n\nVideo game sales are typically right-skewed: many games have\nrelatively low sales, while a smaller number of blockbuster\ntitles have very high sales.\n\nThis has several implications:\n\n- Large commercial hits can contribute disproportionately\n  to RMSE.\n- MAE is easier to interpret as a typical absolute prediction\n  error, but it can still hide errors for blockbuster titles.\n- Overall metrics can look reasonable while predictions for\n  individual games remain inaccurate.\n- A Rando"
+        },
+        {
+          "citation_id": "S2",
+          "source_id": "198ef424fc2eee0e4d3fea127af02700",
+          "source_file": "reports/ml_findings.md",
+          "source_reference": "reports/ml_findings.md#chunk=10",
+          "excerpt": "## 9. Model Limitations\n\n1. **Limited release information:** The model only uses five\n   attributes. Marketing expenditure, price, pre-orders,\n   franchise recognition and release timing are unavailable.\n2. **Publisher and developer availability:** These details may\n   not be known or confirmed before release for every game.\n   Missing values are imputed rather than inferred.\n3. **Historical market conditions:** The dataset is historical.\n   Platform popularity and buying behavior can change over time.\n4. **Unpredictable hits:** A small number of unusually successful\n   titles are difficult to"
+        },
+        {
+          "citation_id": "S3",
+          "source_id": "f37be4fcc0d6f86d5589d289effd96f1",
+          "source_file": "reports/ml_findings.md",
+          "source_reference": "reports/ml_findings.md#chunk=2",
+          "excerpt": "## 4. Leakage Prevention\n\nThe following fields were excluded from the prediction features:\n\n- Regional sales: `NA_Sales`, `EU_Sales`, `JP_Sales`, `Other_Sales`\n- Target: `Global_Sales`\n- Post-release information: `Critic_Score`, `Critic_Count`,\n  `User_Score`, `User_Count`\n\nThe train/test split groups records by normalized game title.\nTherefore, the same title cannot appear in both partitions.\n\nImputation and one-hot encoding are fitted within the\nRandom Forest pipeline using training data."
+        },
+        {
+          "citation_id": "S4",
+          "source_id": "f2e1e91355eb8dbf5c0321cb3d1db980",
+          "source_file": "reports/ml_findings.md",
+          "source_reference": "reports/ml_findings.md#chunk=12",
+          "excerpt": "## 12. Conclusion\n\nThis phase establishes a reproducible regression workflow,\ncompares Random Forest against a median baseline, evaluates\nperformance on unseen game titles, and saves a reusable\nprediction pipeline.\n\nModel suitability should be judged from the test metrics and\nthe baseline comparison rather than assuming that a more\ncomplex model is automatically better."
+        },
+        {
+          "citation_id": "S5",
+          "source_id": "3326b8a53e1612e3eeb1a6a6f56e124d",
+          "source_file": "reports/ml_findings.md",
+          "source_reference": "reports/ml_findings.md#chunk=11",
+          "excerpt": "## 10. Saved Model\n\nThe trained Random Forest and its preprocessing steps are saved\ntogether in:\n\n`models/random_forest_sales_pipeline.joblib`\n\nThe expected prediction fields are:\n\n`Platform`, `Genre`, `Year_of_Release`, `Publisher`, `Developer`\n\nThe reusable `predict_global_sales()` function in\n`scripts/train_model.py` can be imported by a future FastAPI\nbackend.\n\n## 11. Generated Visualizations\n\n- `ml_figures/01_actual_vs_predicted.png`\n- `ml_figures/02_residual_distribution.png`\n- `ml_figures/03_feature_importance.png`\n- `ml_figures/04_model_performance_comparison.png`"
+        }
+      ],
+      "citations_valid": true
+    },
+    {
+      "question": "What does a positive R2 score indicate in the model evaluation?",
+      "answer": "A positive R² score means that the model explains a positive proportion of the variation in the test‑set sales. In other words, the Random Forest (or any model with R² > 0) performs better than simply predicting the mean sales for every game; the closer the value is to 1, the more of the variance the model captures. [S1]",
+      "retrieved_documents": 5,
+      "sources": [
+        {
+          "citation_id": "S1",
+          "source_id": "0acd0125eb292e7d997a457c1efdd8f4",
+          "source_file": "reports/ml_findings.md",
+          "source_reference": "reports/ml_findings.md#chunk=4",
+          "excerpt": "## 6. Model Comparison\n\n| Model | MAE | RMSE | R² |\n|---|---:|---:|---:|\n| DummyRegressor (median) | 0.4777 | 1.5316 | -0.0648 |\n| Random Forest | 0.5247 | 1.3832 | 0.1316 |\n\nAll metrics are calculated on the held-out test set.\n\n### Metric explanations\n\n- **MAE:** The average absolute difference between actual and\n  predicted sales. Lower is better.\n- **RMSE:** Similar to MAE, but penalizes large prediction errors\n  more heavily. Lower is better.\n- **R²:** Measures how much variation in test sales is explained\n  by the model. A value closer to 1 is better. A negative value\n  means the model pe"
+        },
+        {
+          "citation_id": "S2",
+          "source_id": "26e7f3f5d5fc3c836bc7d90736857f6e",
+          "source_file": "reports/ml_metrics.json",
+          "source_reference": "reports/ml_metrics.json#chunk=3",
+          "excerpt": "\"MAE\": 0.5246719041782019,\n      \"RMSE\": 1.3831776654728918,\n      \"R2\": 0.13155558589454053\n    }\n  }\n}"
+        },
+        {
+          "citation_id": "S3",
+          "source_id": "f2e1e91355eb8dbf5c0321cb3d1db980",
+          "source_file": "reports/ml_findings.md",
+          "source_reference": "reports/ml_findings.md#chunk=12",
+          "excerpt": "## 12. Conclusion\n\nThis phase establishes a reproducible regression workflow,\ncompares Random Forest against a median baseline, evaluates\nperformance on unseen game titles, and saves a reusable\nprediction pipeline.\n\nModel suitability should be judged from the test metrics and\nthe baseline comparison rather than assuming that a more\ncomplex model is automatically better."
+        },
+        {
+          "citation_id": "S4",
+          "source_id": "0c97c46f62aaa2ae4c35303d3aeb1f6e",
+          "source_file": "reports/ml_findings.md",
+          "source_reference": "reports/ml_findings.md#chunk=7",
+          "excerpt": "The residual chart displays the central 98% of errors for\nreadability. The reported metrics use the full test set."
+        },
+        {
+          "citation_id": "S5",
+          "source_id": "579a8d47b4eb1d898f98db6335442b7d",
+          "source_file": "reports/ml_metrics.json",
+          "source_reference": "reports/ml_metrics.json#chunk=2",
+          "excerpt": "\"testing_unique_titles\": 2313,\n    \"title_overlap\": 0\n  },\n  \"features\": [\n    \"Platform\",\n    \"Genre\",\n    \"Year_of_Release\",\n    \"Publisher\",\n    \"Developer\"\n  ],\n  \"excluded_features\": [\n    \"Critic_Count\",\n    \"Critic_Score\",\n    \"EU_Sales\",\n    \"Global_Sales\",\n    \"JP_Sales\",\n    \"NA_Sales\",\n    \"Other_Sales\",\n    \"User_Count\",\n    \"User_Score\"\n  ],\n  \"missing_values_before_preprocessing\": {\n    \"Platform\": 0,\n    \"Genre\": 0,\n    \"Year_of_Release\": 269,\n    \"Publisher\": 0,\n    \"Developer\": 0\n  },\n  \"models\": {\n    \"DummyRegressor_Median\": {\n      \"MAE\": 0.4777445652173913,\n      \"RMSE\": 1"
+        }
+      ],
+      "citations_valid": true
+    }
+  ]
+}

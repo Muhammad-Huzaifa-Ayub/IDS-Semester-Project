@@ -11,3 +11,19 @@ venv/
 
 # IDE files
 .idea/
+# GameScope RAG secrets, local vector index, and model cache
+.env
+.env.*
+!.env.example
+GameScope/vectorstore/
+GameScope/.cache/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+README_STEP5.md
