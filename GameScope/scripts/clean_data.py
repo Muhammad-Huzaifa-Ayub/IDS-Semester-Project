@@ -573,3 +573,4 @@ with open(REPORT_FILE, "w", encoding="utf-8") as file:
 print("\nCleaning report saved:", REPORT_FILE)
 
 print("\nSTEP 2 COMPLETED.")
+
