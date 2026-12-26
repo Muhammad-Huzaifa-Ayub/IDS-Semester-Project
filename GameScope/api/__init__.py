@@ -1,0 +1,1 @@
+"""GameScope FastAPI backend package."""

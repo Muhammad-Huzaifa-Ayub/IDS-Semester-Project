@@ -1,0 +1,4 @@
+# GameScope development and testing dependencies
+-r requirements-api.txt
+httpx>=0.27,<1.0
+pytest>=8,<10

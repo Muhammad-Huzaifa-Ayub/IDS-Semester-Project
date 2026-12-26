@@ -1,0 +1,486 @@
+
+"""
+GameScope backend services.
+
+Responsibilities:
+- Load and validate the saved machine learning model.
+- Load existing ML metadata.
+- Initialize the existing FAISS knowledge base.
+- Execute sales predictions.
+- Generate RAG answers with verified source citations.
+- Report component availability without exposing secrets.
+"""
+
+from __future__ import annotations
+
+import importlib
+import json
+import logging
+import math
+from pathlib import Path
+from typing import Any
+
+from .schemas import (
+    AskRequest,
+    AskResponse,
+    ComponentHealth,
+    HealthResponse,
+    MetadataResponse,
+    PredictionRequest,
+    PredictionResponse,
+)
+
+logger = logging.getLogger("gamescope.api.services")
+
+
+# These must match the exact features used to train the model.
+EXPECTED_FEATURES = (
+    "Platform",
+    "Genre",
+    "Year_of_Release",
+    "Publisher",
+    "Developer",
+)
+
+
+class ServiceUnavailableError(Exception):
+    """Raised when a required local or external service is unavailable."""
+
+
+class UpstreamServiceError(Exception):
+    """Raised when an external provider fails to process a request."""
+
+
+class ServiceExecutionError(Exception):
+    """Raised when a service operation fails unexpectedly."""
+
+
+class GameScopeServices:
+    """
+    Central service manager for GameScope.
+
+    ML and RAG initialize independently. A failure in one component
+    does not prevent the other component from being used.
+    """
+
+    def __init__(self) -> None:
+        self.gamescope_dir = Path(__file__).resolve().parents[1]
+
+        self.model_path = (
+            self.gamescope_dir
+            / "models"
+            / "random_forest_sales_pipeline.joblib"
+        )
+
+        self.metadata_path = (
+            self.gamescope_dir
+            / "models"
+            / "model_metadata.json"
+        )
+
+        self.ml_model: Any | None = None
+        self.model_metadata: dict[str, Any] | None = None
+        self.feature_names: list[str] = []
+
+        self.rag_pipeline: Any | None = None
+        self.rag_config: Any | None = None
+        self.rag_ready = False
+        self.rag_document_count = 0
+
+        self.groq_configured = False
+
+        self.ml_error: Exception | None = None
+        self.rag_error: Exception | None = None
+
+        self.initialized = False
+
+    # --------------------------------------------------------
+    # INITIALIZATION
+    # --------------------------------------------------------
+
+    def initialize(self) -> None:
+        """
+        Initialize ML and RAG independently.
+
+        This method is intended to be called once during API startup.
+        """
+
+        if self.initialized:
+            return
+
+        logger.info("Initializing GameScope services.")
+
+        try:
+            self._initialize_ml()
+            logger.info("ML model initialized successfully.")
+        except Exception as exc:
+            self.ml_model = None
+            self.ml_error = exc
+
+            logger.exception(
+                "ML model initialization failed."
+            )
+
+        try:
+            self._initialize_rag()
+            logger.info(
+                "RAG vector database initialized successfully."
+            )
+        except Exception as exc:
+            self.rag_ready = False
+            self.rag_error = exc
+
+            logger.exception(
+                "RAG initialization failed."
+            )
+
+        self.initialized = True
+
+    # --------------------------------------------------------
+    # MACHINE LEARNING INITIALIZATION
+    # --------------------------------------------------------
+
+    def _initialize_ml(self) -> None:
+        """Load the trusted model and verify its feature schema."""
+
+        import joblib
+
+        if not self.metadata_path.is_file():
+            raise FileNotFoundError(
+                f"Model metadata file not found: {self.metadata_path}"
+            )
+
+        if not self.model_path.is_file():
+            raise FileNotFoundError(
+                f"Trained model file not found: {self.model_path}"
+            )
+
+        metadata = json.loads(
+            self.metadata_path.read_text(encoding="utf-8")
+        )
+
+        if metadata.get("project") != "GameScope":
+            raise ValueError(
+                "Model metadata does not identify the GameScope project."
+            )
+
+        feature_names = metadata.get("feature_names")
+
+        if feature_names != list(EXPECTED_FEATURES):
+            raise ValueError(
+                "Model metadata feature names do not match "
+                "the expected GameScope prediction features."
+            )
+
+        input_schema = metadata.get("input_schema", {})
+        required_features = input_schema.get("required", [])
+
+        if required_features != feature_names:
+            raise ValueError(
+                "Model input schema does not match its feature metadata."
+            )
+
+        # SECURITY:
+        # Load only the trusted model generated by this project.
+        # Never load an untrusted or user-uploaded Joblib file.
+        model = joblib.load(self.model_path)
+
+        model_features = getattr(
+            model,
+            "feature_names_in_",
+            None,
+        )
+
+        if model_features is None:
+            raise ValueError(
+                "The trained model does not expose feature_names_in_."
+            )
+
+        if list(model_features) != feature_names:
+            raise ValueError(
+                "Saved model feature order does not match model metadata."
+            )
+
+        if metadata.get("target") != "Global_Sales":
+            raise ValueError(
+                "The saved model does not predict Global_Sales."
+            )
+
+        self.model_metadata = metadata
+        self.feature_names = feature_names
+        self.ml_model = model
+
+    # --------------------------------------------------------
+    # RAG INITIALIZATION
+    # --------------------------------------------------------
+
+    def _initialize_rag(self) -> None:
+        """
+        Import the existing RAG implementation and load its FAISS index.
+
+        The existing vector store is cached by rag_pipeline.py.
+        The knowledge base is not rebuilt here.
+        """
+
+        self.rag_config = importlib.import_module(
+            "GameScope.scripts.rag_config"
+        )
+
+        self.rag_pipeline = importlib.import_module(
+            "GameScope.scripts.rag_pipeline"
+        )
+
+        self.groq_configured = bool(
+            self.rag_config.GROQ_API_KEY
+        )
+
+        vector_store = self.rag_pipeline.load_vector_store()
+
+        document_count = int(vector_store.index.ntotal)
+
+        if document_count <= 0:
+            raise RuntimeError(
+                "The GameScope FAISS database contains no documents."
+            )
+
+        self.rag_document_count = document_count
+        self.rag_ready = True
+
+    # --------------------------------------------------------
+    # HEALTH STATUS
+    # --------------------------------------------------------
+
+    def get_health(self) -> HealthResponse:
+        """Return the availability of backend components."""
+
+        ml_available = self.ml_model is not None
+
+        rag_available = self.rag_ready
+
+        if ml_available:
+            ml_health = ComponentHealth(
+                status="available",
+                message="Random Forest model loaded successfully.",
+            )
+        else:
+            ml_health = ComponentHealth(
+                status="unavailable",
+                message="The ML prediction model is unavailable.",
+            )
+
+        if rag_available:
+            rag_health = ComponentHealth(
+                status="available",
+                message=(
+                    f"FAISS knowledge base loaded with "
+                    f"{self.rag_document_count} documents."
+                ),
+            )
+        else:
+            rag_health = ComponentHealth(
+                status="unavailable",
+                message="The RAG knowledge base is unavailable.",
+            )
+
+        if self.groq_configured:
+            groq_health = ComponentHealth(
+                status="not_checked",
+                message=(
+                    "Groq API key is configured. "
+                    "Provider connectivity is checked when a question "
+                    "is submitted."
+                ),
+            )
+        else:
+            groq_health = ComponentHealth(
+                status="not_configured",
+                message=(
+                    "Groq API key is not configured. "
+                    "RAG answer generation is unavailable."
+                ),
+            )
+
+        fully_configured = (
+            ml_available
+            and rag_available
+            and self.groq_configured
+        )
+
+        return HealthResponse(
+            status="healthy" if fully_configured else "degraded",
+            backend=ComponentHealth(
+                status="available",
+                message="GameScope FastAPI backend is running.",
+            ),
+            ml_model=ml_health,
+            rag_vector_store=rag_health,
+            groq_llm=groq_health,
+        )
+
+    # --------------------------------------------------------
+    # MODEL METADATA
+    # --------------------------------------------------------
+
+    def get_metadata(self) -> MetadataResponse:
+        """Return safe, public model metadata."""
+
+        if self.model_metadata is None:
+            raise ServiceUnavailableError(
+                "GameScope model metadata is unavailable."
+            )
+
+        metadata = self.model_metadata
+
+        return MetadataResponse(
+            project=metadata["project"],
+            model_type=metadata["model_type"],
+            target=metadata["target"],
+            target_unit=metadata["target_unit"],
+            feature_names=metadata["feature_names"],
+            preprocessing=metadata["preprocessing"],
+        )
+
+    # --------------------------------------------------------
+    # MACHINE LEARNING PREDICTION
+    # --------------------------------------------------------
+
+    def predict(
+        self,
+        request: PredictionRequest,
+    ) -> PredictionResponse:
+        """
+        Predict estimated global game sales.
+
+        Only the original five pre-release model features are used.
+        Regional sales and post-release scores are never accepted.
+        """
+
+        if self.ml_model is None:
+            raise ServiceUnavailableError(
+                "The GameScope ML prediction model is unavailable."
+            )
+
+        try:
+            import pandas as pd
+
+            # Map public API field names to the exact training columns.
+            feature_values = {
+                "Platform": request.platform,
+                "Genre": request.genre,
+                "Year_of_Release": request.year_of_release,
+                "Publisher": request.publisher,
+                "Developer": request.developer,
+            }
+
+            input_frame = pd.DataFrame(
+                [feature_values],
+                columns=self.feature_names,
+            )
+
+            prediction = float(
+                self.ml_model.predict(input_frame)[0]
+            )
+
+            if not math.isfinite(prediction):
+                raise ValueError(
+                    "The ML model returned a non-finite prediction."
+                )
+
+            if prediction < 0:
+                raise ValueError(
+                    "The ML model returned a negative sales prediction."
+                )
+
+            return PredictionResponse(
+                predicted_global_sales_millions=round(
+                    prediction,
+                    4,
+                ),
+                model_type=self.model_metadata["model_type"],
+                input_features=request,
+            )
+
+        except Exception as exc:
+            logger.exception(
+                "GameScope sales prediction failed."
+            )
+
+            raise ServiceExecutionError(
+                "The sales prediction could not be completed."
+            ) from exc
+
+    # --------------------------------------------------------
+    # RAG QUESTION ANSWERING
+    # --------------------------------------------------------
+
+    def ask(
+        self,
+        request: AskRequest,
+    ) -> AskResponse:
+        """
+        Answer a market intelligence question using the existing RAG pipeline.
+
+        The original retrieval, generation, and citation validation logic
+        remain inside GameScope/scripts/rag_pipeline.py.
+        """
+
+        if not self.rag_ready or self.rag_pipeline is None:
+            raise ServiceUnavailableError(
+                "The GameScope knowledge base is unavailable."
+            )
+
+        if not self.groq_configured:
+            raise ServiceUnavailableError(
+                "RAG answer generation is not configured. "
+                "Check the project environment configuration."
+            )
+
+        try:
+            result = self.rag_pipeline.answer_question(
+                request.question,
+                k=request.retrieval_k,
+            )
+
+            # Validate the existing RAG result against the public API schema.
+            return AskResponse.model_validate(result)
+
+        except RuntimeError as exc:
+            error_message = str(exc).lower()
+
+            if "groq_api_key is not configured" in error_message:
+                raise ServiceUnavailableError(
+                    "RAG answer generation is not configured."
+                ) from exc
+
+            if (
+                "groq answer generation failed" in error_message
+                or "groq returned an empty answer" in error_message
+            ):
+                logger.exception(
+                    "The Groq provider failed during answer generation."
+                )
+
+                raise UpstreamServiceError(
+                    "The language model provider could not complete "
+                    "the request. Please try again later."
+                ) from exc
+
+            logger.exception(
+                "RAG pipeline execution failed."
+            )
+
+            raise ServiceExecutionError(
+                "The RAG question could not be processed."
+            ) from exc
+
+        except (ServiceUnavailableError, UpstreamServiceError):
+            raise
+
+        except Exception as exc:
+            logger.exception(
+                "Unexpected RAG question-answering failure."
+            )
+
+            raise ServiceExecutionError(
+                "The RAG question could not be processed."
+            ) from exc
