@@ -33,12 +33,16 @@ from .schemas import (
     PredictionResponse,
     RootResponse,
 )
+
 from .services import (
     GameScopeServices,
     ServiceExecutionError,
     ServiceUnavailableError,
     UpstreamServiceError,
 )
+from .prediction import router as prediction_router
+from .dataset import router as dataset_router
+from .analytics import router as analytics_router
 
 
 # ============================================================
@@ -165,6 +169,10 @@ app = FastAPI(
     openapi_url="/openapi.json",
     lifespan=lifespan,
 )
+# Register dashboard analytics endpoints.
+app.include_router(analytics_router)
+app.include_router(prediction_router)
+app.include_router(dataset_router)
 
 
 # ============================================================

@@ -1,29 +1,58 @@
-# Python cache files
+# ==========================================
+# PYTHON
+# ==========================================
+
 __pycache__/
 *.py[cod]
+.pytest_cache/
 
 # Virtual environments
 .venv/
 venv/
 
-# Environment variables and secrets
-.env
 
-# IDE files
-.idea/
-# GameScope RAG secrets, local vector index, and model cache
+# ==========================================
+# SECRETS AND ENVIRONMENT FILES
+# ==========================================
+
 .env
 .env.*
 !.env.example
+
+
+# ==========================================
+# IDE AND EDITOR FILES
+# ==========================================
+
+.idea/
+
+
+# ==========================================
+# GAMESCOPE LOCAL DATA AND CACHES
+# ==========================================
+
 GameScope/vectorstore/
 GameScope/.cache/
 
-# Python generated files
-__pycache__/
-*.py[cod]
 
-# Virtual environments
-.venv/
-venv/
+# ==========================================
+# FRONTEND GENERATED FILES
+# ==========================================
 
-README_STEP5.md
+**/node_modules/
+**/dist/
+
+
+# ==========================================
+# TEMPORARY AND BACKUP FILES
+# ==========================================
+
+*.bak
+*.backup
+*.tmp
+*.temp
+*~
+
+# Windows generated files
+Thumbs.db
+Desktop.ini

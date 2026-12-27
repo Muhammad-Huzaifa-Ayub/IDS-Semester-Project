@@ -224,7 +224,7 @@ class AskRequest(StrictBaseModel):
 
 
 class SourceCitation(StrictBaseModel):
-    """A verified source returned by the RAG pipeline."""
+    """A supporting evidence source attached to an answer."""
 
     citation_id: str
     source_id: str
@@ -234,7 +234,7 @@ class SourceCitation(StrictBaseModel):
 
 
 class AskResponse(StrictBaseModel):
-    """Structured RAG answer with its supporting sources."""
+    """Structured answer with its supporting evidence and answer method."""
 
     question: str
 
@@ -249,3 +249,5 @@ class AskResponse(StrictBaseModel):
     citation_ids: list[str]
 
     model: str | None = None
+
+    answer_method: Literal["rag", "analytics"] = "rag"

@@ -17,9 +17,11 @@ import importlib
 import json
 import logging
 import math
+import re
 from pathlib import Path
 from typing import Any
 
+from .analytics import _build_analytics_overview
 from .schemas import (
     AskRequest,
     AskResponse,
@@ -28,6 +30,7 @@ from .schemas import (
     MetadataResponse,
     PredictionRequest,
     PredictionResponse,
+    SourceCitation,
 )
 
 logger = logging.getLogger("gamescope.api.services")
@@ -410,6 +413,167 @@ class GameScopeServices:
             ) from exc
 
     # --------------------------------------------------------
+    # DATASET RANKING INTENT
+    # --------------------------------------------------------
+
+    @staticmethod
+    def _detect_dataset_ranking(question: str) -> tuple[str, str, int] | None:
+        """
+        Identify quantitative category rankings that should be computed
+        from complete CSV aggregates instead of sampled RAG chunks.
+
+        Returns (dimension, metric, limit) for publisher, genre, or
+        platform rankings when the question clearly requests a ranking.
+        """
+
+        normalized = " ".join(question.casefold().split())
+
+        dimensions = {
+            "publisher": ("publishers", "publisher"),
+            "genre": ("genres", "genre"),
+            "platform": ("platforms", "platform", "consoles", "console", "systems"),
+        }
+
+        dimension = next(
+            (
+                key
+                for key, terms in dimensions.items()
+                if any(
+                    re.search(rf"\b{re.escape(term)}\b", normalized)
+                    for term in terms
+                )
+            ),
+            None,
+        )
+
+        if dimension is None:
+            return None
+
+        ranking_match = re.search(
+            r"\b(top|highest|strongest|best|leading|ranking|rank)\b"
+            r"|most successful|best-selling|market performance|"
+            r"most sales|highest sales",
+            normalized,
+        )
+        if not ranking_match:
+            return None
+
+        # This endpoint's direct ranking is specifically based on recorded
+        # Global_Sales. Game-count questions retain the existing RAG path
+        # until a complete count aggregation is exposed.
+        count_metric_signals = (
+            "most games",
+            "most titles",
+            "game count",
+            "number of games",
+            "largest catalogue",
+            "largest catalog",
+            "most releases",
+        )
+        if any(signal in normalized for signal in count_metric_signals):
+            return None
+
+        metric = "sales_millions"
+        requested_count = re.search(r"\btop\s+(\d{1,2})\b", normalized)
+        limit = int(requested_count.group(1)) if requested_count else 5
+        limit = max(1, min(limit, 10))
+
+        return dimension, metric, limit
+
+    def _answer_dataset_ranking(
+        self,
+        request: AskRequest,
+        ranking: tuple[str, str, int],
+    ) -> AskResponse:
+        """Answer supported category rankings from full CSV aggregates."""
+
+        dimension, metric, limit = ranking
+        overview = _build_analytics_overview()
+
+        category_rows = {
+            "publisher": overview.top_publishers,
+            "genre": overview.genre_sales,
+            "platform": overview.platform_sales,
+        }[dimension]
+
+        category_rows = sorted(
+            category_rows,
+            key=lambda row: (-row.sales_millions, row.category.casefold()),
+        )
+        metric_label = "total recorded global sales"
+        values = [
+            f"{index}. **{row.category}** — "
+            f"**{row.sales_millions:,.2f} million**"
+            for index, row in enumerate(category_rows[:limit], start=1)
+        ]
+
+        if not category_rows:
+            raise ServiceExecutionError(
+                "No category records were available for the requested ranking."
+            )
+
+        dimension_label = {
+            "publisher": "publishers",
+            "genre": "genres",
+            "platform": "platforms",
+        }[dimension]
+
+        leader = category_rows[0]
+        leader_value = f"{leader.sales_millions:,.2f} million"
+        description = "the highest total recorded global sales"
+
+        dataset_total = overview.summary.total_games
+        year_range = (
+            f"{overview.summary.first_release_year}–"
+            f"{overview.summary.last_release_year}"
+            if overview.summary.first_release_year is not None
+            and overview.summary.last_release_year is not None
+            else "the available release years"
+        )
+
+        answer = (
+            f"**{leader.category}** leads the {dimension_label}, with "
+            f"**{leader_value}**. This is {description} in the GameScope "
+            f"cleaned dataset.\n\n"
+            f"**Top {min(limit, len(category_rows))} {dimension_label} "
+            f"by {metric_label}:**\n"
+            + "\n".join(values)
+            + "\n\n"
+            f"This ranking is calculated from all {dataset_total:,} game "
+            f"records in `cleaned_games.csv` for release years {year_range}; "
+            f"it is not inferred from a small set of retrieved text chunks. [S1]"
+        )
+
+        source_excerpt = (
+            f"Computed directly from the cleaned GameScope dataset. "
+            f"Dimension: {dimension}. Metric: {metric}. "
+            f"Rows in dataset: {dataset_total}. Ranking: "
+            + "; ".join(
+                f"{index}. {row.category} "
+                f"({row.sales_millions:,.2f} million global sales)"
+                for index, row in enumerate(category_rows[:limit], start=1)
+            )
+        )
+
+        source = SourceCitation(
+            citation_id="S1",
+            source_id="cleaned-games-dataset",
+            source_file="data/processed/cleaned_games.csv",
+            source_reference=f"Global_Sales grouped by {dimension.title()}",
+            excerpt=source_excerpt,
+        )
+
+        return AskResponse(
+            question=request.question,
+            answer=answer,
+            sources=[source],
+            retrieved_documents=0,
+            citation_ids=["S1"],
+            model=None,
+            answer_method="analytics",
+        )
+
+    # --------------------------------------------------------
     # RAG QUESTION ANSWERING
     # --------------------------------------------------------
 
@@ -418,11 +582,24 @@ class GameScopeServices:
         request: AskRequest,
     ) -> AskResponse:
         """
-        Answer a market intelligence question using the existing RAG pipeline.
+        Answer quantitative category rankings from CSV aggregates and route
+        broader research questions through the existing RAG pipeline.
 
-        The original retrieval, generation, and citation validation logic
+        The original RAG retrieval, generation, and citation validation logic
         remain inside GameScope/scripts/rag_pipeline.py.
         """
+
+        ranking = self._detect_dataset_ranking(request.question)
+        if ranking is not None:
+            try:
+                return self._answer_dataset_ranking(request, ranking)
+            except (FileNotFoundError, ValueError) as exc:
+                logger.exception(
+                    "Direct dataset ranking could not be computed."
+                )
+                raise ServiceUnavailableError(
+                    "The cleaned dataset is unavailable for a verified ranking."
+                ) from exc
 
         if not self.rag_ready or self.rag_pipeline is None:
             raise ServiceUnavailableError(
