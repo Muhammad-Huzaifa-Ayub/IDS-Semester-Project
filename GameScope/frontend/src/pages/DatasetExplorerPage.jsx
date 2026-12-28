@@ -51,21 +51,26 @@ function FilterField({ label, children }) {
 }
 
 
-function StatCard({ label, value, icon: Icon }) {
+function StatCard({ label, value, icon: Icon, tone }) {
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+    <article className={`gs-stat-card gs-tone-${tone} rounded-2xl border p-4`}>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-medium text-slate-500">
+        <p className="text-xs font-bold uppercase tracking-[0.1em] text-slate-400">
           {label}
         </p>
 
-        <Icon size={17} className="text-cyan-400" />
+        <span className="gs-stat-icon flex h-10 w-10 items-center justify-center rounded-xl border">
+          <Icon size={18} />
+        </span>
       </div>
 
-      <p className="mt-3 text-2xl font-bold tracking-tight text-white">
+      <p className="mt-4 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
         {value}
       </p>
-    </div>
+      <div className="gs-stat-accent mt-4 h-1 overflow-hidden rounded-full">
+        <span className="block h-full w-2/3 rounded-full" />
+      </div>
+    </article>
   )
 }
 
@@ -392,11 +397,11 @@ const endRecord = totalItems === 0
 
   return (
 
-    <div className="space-y-7">
+    <div className="gs-page gs-dataset-page space-y-7">
 
       {/* PAGE HEADING */}
 
-      <div>
+      <div className="gs-page-intro">
 
         <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-cyan-400">
           Data exploration
@@ -407,7 +412,7 @@ const endRecord = totalItems === 0
 
           <div>
 
-            <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h1 className="gs-page-title text-3xl font-bold tracking-tight text-white sm:text-4xl">
               Dataset Explorer
             </h1>
 
@@ -435,24 +440,27 @@ const endRecord = totalItems === 0
 
       {/* SUMMARY CARDS */}
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="gs-dataset-stats grid gap-3 sm:grid-cols-3">
 
         <StatCard
           label="Total dataset records"
           value={numberFormat.format(totalRecords)}
           icon={Database}
+          tone="cyan"
         />
 
         <StatCard
           label="Matching records"
           value={numberFormat.format(totalItems)}
           icon={Search}
+          tone="emerald"
         />
 
         <StatCard
           label="Current page"
           value={`${page} / ${totalPages}`}
           icon={SlidersHorizontal}
+          tone="violet"
         />
 
       </div>
@@ -461,7 +469,7 @@ const endRecord = totalItems === 0
 
       {/* SEARCH AND FILTERS */}
 
-      <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:p-6">
+      <section className="gs-filter-panel rounded-2xl border p-4 sm:p-6">
 
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
 
@@ -787,7 +795,7 @@ const endRecord = totalItems === 0
 
       {/* RESULTS TABLE */}
 
-      <section className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60">
+      <section className="gs-table-panel overflow-hidden rounded-2xl border">
 
 
         {/* TABLE HEADER */}
@@ -964,7 +972,7 @@ const endRecord = totalItems === 0
 
               <div className="overflow-x-auto">
 
-                <table className="w-full min-w-[900px] border-collapse text-left">
+                <table className="gs-data-table w-full min-w-[900px] border-collapse text-left">
 
 
                   {/* TABLE COLUMNS */}
@@ -1045,8 +1053,8 @@ const endRecord = totalItems === 0
 
                         {/* GENRE */}
 
-                        <td className="px-4 py-4 text-sm text-slate-400">
-                          {game.genre}
+                        <td className="px-4 py-4 text-sm">
+                          <span className="gs-tag gs-tone-violet">{game.genre}</span>
                         </td>
 
 
@@ -1056,7 +1064,7 @@ const endRecord = totalItems === 0
                         <td className="px-4 py-4 text-sm text-slate-400">
 
                           <span
-                            className="block max-w-48 truncate"
+                            className="gs-publisher-label block max-w-48 truncate"
                             title={game.publisher}
                           >
                             {game.publisher}
@@ -1068,7 +1076,7 @@ const endRecord = totalItems === 0
 
                         {/* GLOBAL SALES */}
 
-                        <td className="px-4 py-4 text-right text-sm font-semibold tabular-nums text-cyan-300">
+                        <td className="gs-sales-cell px-4 py-4 text-right text-sm font-bold tabular-nums text-cyan-300">
                           {formatSales(game.global_sales_millions)}
                         </td>
 
@@ -1148,7 +1156,7 @@ const endRecord = totalItems === 0
 
                   {/* CURRENT PAGE */}
 
-                  <span className="text-xs font-medium tabular-nums text-slate-400">
+                  <span className="gs-page-count text-xs font-bold tabular-nums text-slate-300">
                     Page {page} of {totalPages}
                   </span>
 

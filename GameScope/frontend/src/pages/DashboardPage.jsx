@@ -32,20 +32,20 @@ import {
 } from '../services/api.js'
 
 const REGION_COLORS = [
-  '#22d3ee',
-  '#818cf8',
-  '#34d399',
-  '#fbbf24',
+  '#3B82F6',
+  '#A78BFA',
+  '#34D399',
+  '#FBBF24',
 ]
 
 const SALES_COLORS = [
-  '#22d3ee',
-  '#818cf8',
-  '#34d399',
-  '#fbbf24',
-  '#f472b6',
-  '#a78bfa',
-  '#2dd4bf',
+  '#22D3EE',
+  '#3B82F6',
+  '#34D399',
+  '#FBBF24',
+  '#FB7185',
+  '#A78BFA',
+  '#2DD4BF',
 ]
 
 const numberFormatter = new Intl.NumberFormat('en-US')
@@ -55,7 +55,9 @@ function formatNumber(value) {
 }
 
 function formatSales(value) {
-  return `${numberFormatter.format(value ?? 0)}M`
+  return `${Number(value ?? 0).toLocaleString('en-US', {
+    maximumFractionDigits: 2,
+  })}M`
 }
 
 function ChartTooltip({ active, payload, label }) {
@@ -64,7 +66,7 @@ function ChartTooltip({ active, payload, label }) {
   }
 
   return (
-    <div className="rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 shadow-xl">
+    <div className="gs-chart-tooltip rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 shadow-xl">
       <p className="mb-2 text-xs font-medium text-slate-400">
         {label}
       </p>
@@ -72,7 +74,8 @@ function ChartTooltip({ active, payload, label }) {
       {payload.map((item, index) => (
         <p
           key={`${item.name}-${index}`}
-          className="text-sm font-semibold text-cyan-300"
+          className="text-sm font-semibold"
+          style={{ color: item.color || item.fill || '#22D3EE' }}
         >
           {item.name}: {formatSales(Number(item.value))}
         </p>
@@ -83,7 +86,7 @@ function ChartTooltip({ active, payload, label }) {
 
 function SectionHeading({ title, description }) {
   return (
-    <div className="mb-5">
+    <div className="gs-section-heading mb-5">
       <h2 className="text-base font-semibold text-white">
         {title}
       </h2>
@@ -99,7 +102,7 @@ function SectionHeading({ title, description }) {
 
 function ChartCard({ title, description, children }) {
   return (
-    <section className="min-w-0 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6">
+    <section className="gs-chart-card min-w-0 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6">
       <SectionHeading
         title={title}
         description={description}
@@ -110,28 +113,35 @@ function ChartCard({ title, description, children }) {
   )
 }
 
-function KpiCard({ title, value, subtitle, icon: Icon, accent }) {
+function KpiCard({ title, value, subtitle, icon: Icon, tone }) {
   return (
-    <article className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 transition-colors hover:border-slate-700">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm font-medium text-slate-400">
-            {title}
-          </p>
+    <article
+      className={`gs-kpi-card gs-tone-${tone} group relative overflow-hidden rounded-2xl border p-4 transition-all duration-300 sm:p-5`}
+    >
+      <div className="gs-kpi-glow pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full blur-3xl" />
 
-          <p className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            {value}
-          </p>
-        </div>
+      {/* Keep the label and icon together; give the metric its own full-width row. */}
+      <div className="relative flex items-center justify-between gap-3">
+        <p className="min-w-0 text-xs font-bold uppercase tracking-[0.12em] text-slate-400">
+          {title}
+        </p>
 
-        <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${accent}`}>
+        <div className="gs-kpi-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-transform duration-300 group-hover:scale-110 sm:h-11 sm:w-11 sm:rounded-2xl">
           <Icon size={21} />
         </div>
       </div>
 
-      <p className="mt-4 text-xs text-slate-500">
+      <p className="relative mt-4 whitespace-nowrap text-[clamp(1.125rem,1.6vw,1.7rem)] font-extrabold leading-tight tracking-tight text-white tabular-nums">
+        {value}
+      </p>
+
+      <p className="relative mt-3 min-h-8 text-xs font-medium leading-5 text-slate-400">
         {subtitle}
       </p>
+
+      <div className="gs-kpi-track relative mt-3 h-1 overflow-hidden rounded-full">
+        <span className="block h-full w-2/3 rounded-full" />
+      </div>
     </article>
   )
 }
@@ -198,35 +208,35 @@ function DashboardContent({ data }) {
       value: formatNumber(summary.total_games),
       subtitle: 'Records in cleaned dataset',
       icon: Gamepad2,
-      accent: 'bg-cyan-500/10 text-cyan-400',
+      tone: 'cyan',
     },
     {
       title: 'Global Sales',
       value: formatSales(summary.total_global_sales_millions),
       subtitle: 'Combined worldwide game sales',
       icon: Globe2,
-      accent: 'bg-emerald-500/10 text-emerald-400',
+      tone: 'emerald',
     },
     {
       title: 'Platforms',
       value: formatNumber(summary.total_platforms),
       subtitle: 'Distinct gaming platforms',
       icon: Database,
-      accent: 'bg-indigo-500/10 text-indigo-400',
+      tone: 'blue',
     },
     {
       title: 'Genres',
       value: formatNumber(summary.total_genres),
       subtitle: 'Distinct video game genres',
       icon: BarChart3,
-      accent: 'bg-amber-500/10 text-amber-400',
+      tone: 'violet',
     },
     {
       title: 'Publishers',
       value: formatNumber(summary.total_publishers),
       subtitle: 'Distinct game publishers',
       icon: Users,
-      accent: 'bg-pink-500/10 text-pink-400',
+      tone: 'amber',
     },
   ]
 
@@ -238,11 +248,11 @@ function DashboardContent({ data }) {
   )
 
   return (
-    <div className="space-y-8">
+    <div className="gs-page gs-dashboard-content space-y-8">
 
       {/* Welcome section */}
 
-      <section className="flex flex-col justify-between gap-5 rounded-2xl border border-cyan-500/20 bg-gradient-to-r from-cyan-500/10 to-slate-900 p-6 sm:flex-row sm:items-center sm:p-8">
+      <section className="gs-dashboard-hero flex flex-col justify-between gap-5 rounded-2xl border p-6 sm:flex-row sm:items-center sm:p-8">
         <div>
           <div className="mb-3 flex items-center gap-2 text-cyan-300">
             <Sparkles size={17} />
@@ -268,7 +278,7 @@ function DashboardContent({ data }) {
           </p>
         </div>
 
-        <div className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-cyan-500/20 bg-cyan-500/10 text-cyan-300 sm:flex">
+        <div className="gs-dashboard-hero-mark hidden h-16 w-16 shrink-0 items-center justify-center rounded-2xl border sm:flex">
           <Gamepad2 size={34} />
         </div>
       </section>
@@ -487,7 +497,7 @@ function DashboardContent({ data }) {
                 <Bar
                   dataKey="sales_millions"
                   name="Global sales"
-                  fill="#818cf8"
+                  fill="#3B82F6"
                   radius={[5, 5, 0, 0]}
                 />
               </BarChart>
@@ -575,7 +585,7 @@ function DashboardContent({ data }) {
         description="Top 10 publishers by combined global sales."
       >
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[500px] text-left">
+          <table className="gs-data-table w-full min-w-[500px] text-left">
             <thead>
               <tr className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-500">
                 <th className="px-3 py-3">Rank</th>
@@ -591,16 +601,16 @@ function DashboardContent({ data }) {
                   key={item.category}
                   className="border-b border-slate-800/70 last:border-0"
                 >
-                  <td className="px-3 py-4 text-sm text-slate-500">
-                    #{index + 1}
+                  <td className="px-3 py-4 text-sm">
+                    <span className="gs-rank-badge">#{index + 1}</span>
                   </td>
 
                   <td className="px-3 py-4 text-sm font-medium text-white">
                     {item.category}
                   </td>
 
-                  <td className="px-3 py-4 text-sm text-slate-400">
-                    {formatNumber(item.game_count)}
+                  <td className="px-3 py-4 text-sm">
+                    <span className="gs-value-pill gs-tone-blue">{formatNumber(item.game_count)}</span>
                   </td>
 
                   <td className="px-3 py-4 text-sm font-semibold text-cyan-300">
@@ -620,7 +630,7 @@ function DashboardContent({ data }) {
         description="Top 10 games ranked by recorded global sales."
       >
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[650px] text-left">
+          <table className="gs-data-table w-full min-w-[650px] text-left">
             <thead>
               <tr className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-500">
                 <th className="px-3 py-3">Rank</th>
@@ -638,20 +648,20 @@ function DashboardContent({ data }) {
                   key={`${game.name}-${game.platform}`}
                   className="border-b border-slate-800/70 last:border-0"
                 >
-                  <td className="px-3 py-4 text-sm text-slate-500">
-                    #{index + 1}
+                  <td className="px-3 py-4 text-sm">
+                    <span className="gs-rank-badge">#{index + 1}</span>
                   </td>
 
                   <td className="px-3 py-4 text-sm font-semibold text-white">
                     {game.name}
                   </td>
 
-                  <td className="px-3 py-4 text-sm text-slate-400">
-                    {game.platform}
+                  <td className="px-3 py-4 text-sm">
+                    <span className="gs-tag gs-tone-blue">{game.platform}</span>
                   </td>
 
-                  <td className="px-3 py-4 text-sm text-slate-400">
-                    {game.genre}
+                  <td className="px-3 py-4 text-sm">
+                    <span className="gs-tag gs-tone-violet">{game.genre}</span>
                   </td>
 
                   <td className="px-3 py-4 text-sm text-slate-400">
@@ -750,14 +760,14 @@ export default function DashboardPage() {
   }, [loading, error, overview])
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="gs-page gs-dashboard-page space-y-6">
+      <div className="gs-page-titlebar flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-cyan-400">
             Workspace overview
           </p>
 
-          <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          <h1 className="gs-page-title text-3xl font-bold tracking-tight text-white sm:text-4xl">
             GameScope Dashboard
           </h1>
 
@@ -770,7 +780,7 @@ export default function DashboardPage() {
           type="button"
           onClick={handleRetry}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-medium text-slate-300 transition hover:border-cyan-500/40 hover:text-cyan-300 disabled:opacity-50"
+          className="gs-button gs-button-secondary inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition disabled:opacity-50"
         >
           <RefreshCw
             size={15}

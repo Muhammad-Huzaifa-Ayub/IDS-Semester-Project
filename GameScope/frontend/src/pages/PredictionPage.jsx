@@ -34,7 +34,7 @@ function PredictionField({
 }) {
   return (
     <label className="flex min-w-0 flex-col gap-2">
-      <span className="text-sm font-medium text-slate-300">
+      <span className="gs-field-label text-sm font-semibold text-slate-300">
         {label}
         <span className="ml-1 text-cyan-400">*</span>
       </span>
@@ -44,7 +44,7 @@ function PredictionField({
         onChange={(event) => onChange(event.target.value)}
         disabled={disabled}
         required
-        className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-slate-200 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+        className="gs-control w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-slate-200 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/10 disabled:cursor-not-allowed disabled:opacity-50"
       >
         <option value="">
           {placeholder}
@@ -65,7 +65,7 @@ function PredictionField({
 
 function PredictionResult({ result }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-emerald-500/20 bg-emerald-500/5">
+    <section className="gs-prediction-result overflow-hidden rounded-2xl border border-emerald-500/20 bg-emerald-500/5">
       <div className="border-b border-emerald-500/10 px-6 py-5">
         <div className="flex items-center gap-2 text-emerald-400">
           <CheckCircle2 size={19} />
@@ -121,7 +121,7 @@ function ErrorMessage({ message, onRetry }) {
   return (
     <div
       role="alert"
-      className="rounded-xl border border-red-500/20 bg-red-500/5 p-4"
+      className="gs-alert gs-alert-danger rounded-xl border border-red-500/20 bg-red-500/5 p-4"
     >
       <div className="flex items-start gap-3">
         <Activity
@@ -330,17 +330,17 @@ export default function PredictionPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="gs-page gs-prediction-page space-y-8">
 
       {/* Page heading */}
 
-      <div>
+      <div className="gs-page-intro">
         <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-cyan-400">
           <BrainCircuit size={15} />
           Machine learning intelligence
         </p>
 
-        <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+        <h1 className="gs-page-title text-3xl font-bold tracking-tight text-white sm:text-4xl">
           Sales Prediction
         </h1>
 
@@ -353,7 +353,7 @@ export default function PredictionPage() {
 
       {/* Information banner */}
 
-      <section className="flex flex-col gap-4 rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-5 sm:flex-row sm:items-center sm:p-6">
+      <section className="gs-prediction-banner flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center sm:p-6">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-cyan-500/20 bg-cyan-500/10 text-cyan-400">
           <Sparkles size={24} />
         </div>
@@ -374,9 +374,9 @@ export default function PredictionPage() {
 
       {/* Main form and result */}
 
-      <div className="grid items-start gap-6 xl:grid-cols-[1.2fr_0.8fr]">
+      <div className="gs-prediction-layout grid items-start gap-6 xl:grid-cols-[1.2fr_0.8fr]">
 
-        <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 sm:p-8">
+        <section className="gs-prediction-form gs-panel rounded-2xl border p-6 sm:p-8">
 
           <div className="mb-7">
             <h2 className="text-lg font-semibold text-white">
@@ -462,7 +462,7 @@ export default function PredictionPage() {
               <button
                 type="submit"
                 disabled={!options || submitting || loadingOptions}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-cyan-500 px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+                className="gs-button gs-button-primary inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
               >
                 {submitting ? (
                   <>
@@ -484,7 +484,7 @@ export default function PredictionPage() {
                 type="button"
                 disabled={submitting || !options}
                 onClick={resetForm}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-950 px-5 py-3 text-sm font-semibold text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50"
+                className="gs-button gs-button-secondary inline-flex items-center justify-center gap-2 rounded-xl border px-5 py-3 text-sm font-semibold transition disabled:opacity-50"
               >
                 <RefreshCw size={16} />
                 Reset
@@ -499,7 +499,7 @@ export default function PredictionPage() {
           {prediction ? (
             <PredictionResult result={prediction} />
           ) : (
-            <section className="flex min-h-80 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-700 bg-slate-900/30 p-8 text-center">
+            <section className="gs-empty-result flex min-h-80 flex-col items-center justify-center rounded-2xl border border-dashed p-8 text-center">
               <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-500/20 bg-cyan-500/10 text-cyan-400">
                 <BrainCircuit size={30} />
               </div>
@@ -515,7 +515,7 @@ export default function PredictionPage() {
             </section>
           )}
 
-          <section className="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+          <section className="gs-model-details gs-panel rounded-2xl border p-5">
             <div className="flex items-center gap-2 text-cyan-400">
               <Activity size={17} />
 

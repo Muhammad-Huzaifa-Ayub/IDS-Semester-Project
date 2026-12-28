@@ -1,20 +1,29 @@
-"""Automated GameScope RAG verification (local retrieval and optional live LLM)."""
+"""Automated GameScope RAG verification (routing, local retrieval, optional live LLM)."""
 from __future__ import annotations
 
 import argparse
 import json
 import re
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 try:
     from .rag_config import GROQ_API_KEY, REPORTS_DIR, REQUIRED_SOURCE_FILES, VECTORSTORE_DIR
-    from .rag_pipeline import answer_question, load_vector_store, retrieve_documents
+    from .rag_pipeline import (
+        answer_question,
+        answer_without_retrieval,
+        load_vector_store,
+        retrieve_documents,
+    )
 except ImportError:
     from rag_config import GROQ_API_KEY, REPORTS_DIR, REQUIRED_SOURCE_FILES, VECTORSTORE_DIR
-    from rag_pipeline import answer_question, load_vector_store, retrieve_documents
+    from rag_pipeline import (
+        answer_question,
+        answer_without_retrieval,
+        load_vector_store,
+        retrieve_documents,
+    )
 
 RESULTS_PATH = REPORTS_DIR / "rag_test_results.json"
 
@@ -47,6 +56,25 @@ TEST_CASES = [
         "question": "What does a positive R2 score indicate in the model evaluation?",
         "expected_sources": ["ml_findings.md", "ml_metrics.json"],
     },
+    {
+        "question": "What factors are associated with commercial success of video games?",
+        "expected_sources": ["correlation_matrix.csv", "eda_summary.json", "eda_findings.md"],
+    },
+]
+
+PRE_RETRIEVAL_CASES = [
+    ("What is your name?", "conversation"),
+    ("Hello!", "conversation"),
+    ("What can you do?", "conversation"),
+    ("Thanks!", "conversation"),
+    ("Explain how photosynthesis works.", "out_of_scope"),
+    ("What is the weather today?", "out_of_scope"),
+    ("What factors influence commercial success?", "clarification"),
+]
+
+DOMAIN_ROUTING_CASES = [
+    "Which region has the highest sales?",
+    "What does a positive R2 score indicate in the model evaluation?",
 ]
 
 
@@ -56,13 +84,7 @@ class TestRunner:
 
     def check(self, name: str, passed: bool, details: str = "") -> None:
         status = "PASS" if passed else "FAIL"
-        self.checks.append(
-            {
-                "name": name,
-                "status": status,
-                "details": details,
-            }
-        )
+        self.checks.append({"name": name, "status": status, "details": details})
         prefix = "[PASS]" if passed else "[FAIL]"
         suffix = f" — {details}" if details else ""
         print(f"{prefix} {name}{suffix}")
@@ -84,13 +106,53 @@ def run_tests(skip_llm: bool = False) -> int:
     runner = TestRunner()
     local_queries: list[dict[str, Any]] = []
     live_results: list[dict[str, Any]] = []
+    routing_results: list[dict[str, Any]] = []
     metadata: dict[str, Any] = {}
 
     print("\n" + "=" * 66)
     print("GAMESCOPE — RAG AUTOMATED VERIFICATION")
     print("=" * 66)
 
-    # 1. Verify all expected source files.
+    # 1. Verify deterministic routes before checking network-backed services.
+    for question, expected_method in PRE_RETRIEVAL_CASES:
+        try:
+            response = answer_without_retrieval(question)
+            passed = (
+                response is not None
+                and response.get("answer_method") == expected_method
+                and response.get("retrieved_documents") == 0
+                and response.get("sources") == []
+                and response.get("citation_ids") == []
+            )
+            runner.check(
+                f"Pre-retrieval routing: {question}",
+                passed,
+                f"method={response.get('answer_method') if response else 'RAG required'}",
+            )
+            routing_results.append({
+                "question": question,
+                "expected_method": expected_method,
+                "actual_method": response.get("answer_method") if response else None,
+                "passed": passed,
+            })
+        except Exception as exc:
+            runner.check(f"Pre-retrieval routing: {question}", False, str(exc))
+            routing_results.append({"question": question, "error": str(exc)})
+
+    # These are valid GameScope questions and must not be rejected as generic/off-topic.
+    for question in DOMAIN_ROUTING_CASES:
+        try:
+            response = answer_without_retrieval(question)
+            passed = response is None
+            runner.check(
+                f"Domain question proceeds to retrieval: {question}",
+                passed,
+                "RAG retrieval selected" if passed else f"misrouted as {response.get('answer_method')}",
+            )
+        except Exception as exc:
+            runner.check(f"Domain question routing: {question}", False, str(exc))
+
+    # 2. Verify required source files.
     missing = [str(path) for path in REQUIRED_SOURCE_FILES if not path.is_file()]
     runner.check(
         "All required Step 1-4 knowledge sources exist",
@@ -98,7 +160,7 @@ def run_tests(skip_llm: bool = False) -> int:
         "All 13 source files found" if not missing else "Missing: " + ", ".join(missing),
     )
 
-    # 2. Verify built FAISS files and metadata.
+    # 3. Verify saved FAISS files and metadata.
     required_index_files = [
         VECTORSTORE_DIR / "index.faiss",
         VECTORSTORE_DIR / "index.pkl",
@@ -119,13 +181,14 @@ def run_tests(skip_llm: bool = False) -> int:
             "llm_mode": "skipped" if skip_llm else "enabled",
             "status": "failed",
             "checks": runner.checks,
+            "routing_tests": routing_results,
             "local_queries": local_queries,
             "live_llm_tests": live_results,
         }
         _write_results(result)
         return 1
 
-    # 3. Read and validate index metadata.
+    # 4. Validate index metadata.
     try:
         metadata = json.loads((VECTORSTORE_DIR / "index_metadata.json").read_text(encoding="utf-8"))
         metadata_ok = (
@@ -155,7 +218,7 @@ def run_tests(skip_llm: bool = False) -> int:
     except Exception as exc:
         runner.check("Index metadata is readable and valid", False, str(exc))
 
-    # 4. Reload FAISS from disk. This exercises query embedding generation too.
+    # 5. Reload FAISS from disk. This also exercises embedding generation.
     try:
         store = load_vector_store(force_reload=True)
         index_count = int(store.index.ntotal)
@@ -169,7 +232,7 @@ def run_tests(skip_llm: bool = False) -> int:
         runner.check("Saved FAISS index reloads", False, str(exc))
         store = None
 
-    # 5. Test local semantic retrieval for domain-specific intents.
+    # 6. Test local semantic retrieval for domain-specific intents.
     if store is not None:
         for case in TEST_CASES:
             question = case["question"]
@@ -201,21 +264,19 @@ def run_tests(skip_llm: bool = False) -> int:
                     expected_found,
                     "Found: " + ", ".join(sorted(set(found_files))) if found_files else "No sources",
                 )
-                local_queries.append(
-                    {
-                        "question": question,
-                        "retrieved_documents": len(documents),
-                        "source_files": sorted(set(found_files)),
-                        "expected_sources": case["expected_sources"],
-                        "expected_source_found": expected_found,
-                        "source_metadata_valid": references_valid,
-                    }
-                )
+                local_queries.append({
+                    "question": question,
+                    "retrieved_documents": len(documents),
+                    "source_files": sorted(set(found_files)),
+                    "expected_sources": case["expected_sources"],
+                    "expected_source_found": expected_found,
+                    "source_metadata_valid": references_valid,
+                })
             except Exception as exc:
                 runner.check(f"Local retrieval test: {question}", False, str(exc))
                 local_queries.append({"question": question, "error": str(exc)})
 
-    # 6. Optional live generation; never attempt it in --skip-llm mode.
+    # 7. Optional live generation. Never call Groq in --skip-llm mode.
     if skip_llm:
         runner.check("Live Groq generation intentionally skipped", True, "--skip-llm selected")
     elif not GROQ_API_KEY:
@@ -230,40 +291,50 @@ def run_tests(skip_llm: bool = False) -> int:
             try:
                 response = answer_question(question, k=5)
                 sources = response.get("sources", [])
-                cited = set(re.findall(r"\[(S\d+)\]", response.get("answer", "")))
-                allowed = {source.get("citation_id") for source in sources}
-                citation_mapping_valid = bool(sources) and cited.issubset(allowed) and bool(cited)
                 structured = (
                     response.get("question") == question
                     and isinstance(response.get("answer"), str)
+                    and bool(response.get("answer"))
                     and isinstance(sources, list)
                     and isinstance(response.get("retrieved_documents"), int)
                     and response.get("retrieved_documents", 0) >= len(sources) > 0
                 )
-                # Each returned source must correspond to a retrieved document;
-                # some documents can be omitted if the context character limit is reached.
+                allowed = {source.get("citation_id") for source in sources}
+                internal_ids = response.get("citation_ids", [])
+                provenance_valid = (
+                    isinstance(internal_ids, list)
+                    and set(internal_ids).issubset(allowed)
+                    and all(source.get("source_file") and source.get("source_reference") for source in sources)
+                )
+                answer_text = response.get("answer", "")
+                leaks_internal_reference = bool(
+                    re.search(r"\[(?:S\d+)(?:\s*,\s*S\d+)*\]", answer_text, re.IGNORECASE)
+                    or re.search(r"(?i)\b[\w.-]+\.(?:csv|md|json)\b", answer_text)
+                    or re.search(r"(?i)retrieved evidence|source file|source reference", answer_text)
+                )
+                runner.check(f"Live answer generated: {question}", bool(answer_text))
+                runner.check(f"Live answer has structured output: {question}", structured)
                 runner.check(
-                    f"Live answer generated: {question}",
-                    bool(response.get("answer")),
+                    f"Internal provenance maps to retrieved documents: {question}",
+                    provenance_valid,
+                    f"{len(sources)} internal source records; public citation markers are not required",
                 )
                 runner.check(
-                    f"Live answer has structured output: {question}",
-                    structured,
+                    f"No source IDs, filenames, or paths shown in answer: {question}",
+                    not leaks_internal_reference,
                 )
                 runner.check(
-                    f"Live citations map only to retrieved sources: {question}",
-                    citation_mapping_valid,
-                    f"citations={sorted(cited)}, available={sorted(allowed)}",
+                    f"No malformed evidence footer: {question}",
+                    "Retrieved evidence:" not in answer_text,
                 )
-                live_results.append(
-                    {
-                        "question": question,
-                        "answer": response.get("answer"),
-                        "retrieved_documents": response.get("retrieved_documents"),
-                        "sources": sources,
-                        "citations_valid": citation_mapping_valid,
-                    }
-                )
+                live_results.append({
+                    "question": question,
+                    "answer": answer_text,
+                    "retrieved_documents": response.get("retrieved_documents"),
+                    "internal_source_records": len(sources),
+                    "public_source_markers": False,
+                    "provenance_valid": provenance_valid,
+                })
             except Exception as exc:
                 runner.check(f"Live LLM test: {question}", False, str(exc))
                 live_results.append({"question": question, "error": str(exc)})
@@ -280,6 +351,7 @@ def run_tests(skip_llm: bool = False) -> int:
         "checks_passed": len(runner.checks) - runner.failures,
         "checks_failed": runner.failures,
         "checks": runner.checks,
+        "routing_tests": routing_results,
         "local_queries": local_queries,
         "live_llm_tests": live_results,
     }
@@ -288,10 +360,9 @@ def run_tests(skip_llm: bool = False) -> int:
     print("\n" + "=" * 66)
     print(f"RAG TESTS: {status.upper()}")
     print(f"Checks passed: {result['checks_passed']}")
-    print(f"Checks failed: {result['checks_failed']}")
+    print(f"Checks failed: {runner.failures}")
     print(f"Results saved: {RESULTS_PATH}")
     print("=" * 66)
-
     return 0 if runner.failures == 0 else 1
 
 

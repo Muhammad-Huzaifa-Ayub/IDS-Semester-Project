@@ -1,21 +1,25 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import MarkdownContent from '../components/MarkdownContent.jsx'
 
 import {
+  ArrowUp,
   Bot,
-  FileText,
+  BrainCircuit,
+  Database,
   LoaderCircle,
   MessageSquareText,
   RotateCcw,
-  Send,
   Sparkles,
   UserRound,
+  WandSparkles,
 } from 'lucide-react'
 
 import {
   askResearchQuestion,
   getApiErrorMessage,
 } from '../services/api.js'
+
+const RETRIEVAL_COUNT = 5
 
 const SUGGESTED_QUESTIONS = [
   'Which video game genre has the highest global sales?',
@@ -28,134 +32,99 @@ const WELCOME_MESSAGE = {
   id: 'welcome',
   role: 'assistant',
   content:
-    'Hello! I am the GameScope AI Market Research Assistant. Ask me questions about video game sales, genres, platforms, publishers, or market trends. Quantitative rankings are calculated from the full cleaned dataset; broader research questions use the GameScope knowledge base. Answers include supporting evidence.',
-  sources: [],
+    "Hello! I'm GameScope Intelligence. Ask me about video game sales, genres, platforms, publishers, or market trends. I can calculate rankings from the complete cleaned dataset and explain broader industry topics using the project knowledge base.",
+  local: true,
 }
 
-function SourceCard({ source }) {
-  return (
-    <details className="group rounded-xl border border-slate-800 bg-slate-950/70">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <FileText
-            size={15}
-            className="shrink-0 text-cyan-400"
-          />
+function cleanAnswerForDisplay(value) {
+  return String(value ?? '')
+    // Hide inline source markers such as [S1], [S2] and [S1, S2].
+    .replace(/\[S\d+\]\([^)]*\)/gi, '')
+    .replace(/\s*\[(?:S\d+)(?:\s*,\s*S\d+)*\]/gi, '')
+    // Hide standalone citation headings/lines if a model emits them.
+    .replace(/^\s*(?:supporting evidence|sources? consulted)\s*:?\s*$/gim, '')
+    .replace(/^\s*\[S\d+\].*$/gim, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
 
-          <span className="text-xs font-semibold text-cyan-300">
-            [{source.citation_id}]
-          </span>
+function getQuickReply(rawQuestion) {
+  const question = rawQuestion
+    .toLowerCase()
+    .trim()
+    .replace(/[’']/g, '')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
 
-          <span className="truncate text-xs text-slate-400">
-            {source.source_file}
-          </span>
-        </div>
+  if (/^(hi|hello|hey|good morning|good afternoon|good evening|greetings)$/.test(question)) {
+    return "Hello! Welcome to GameScope. What would you like to explore in the video game market today?"
+  }
 
-        <span className="shrink-0 text-xs text-slate-500 group-open:text-cyan-400">
-          View excerpt
-        </span>
-      </summary>
+  if (/^(what is your name|whats your name|who are you|tell me your name|introduce yourself)$/.test(question)) {
+    return "I'm GameScope Intelligence, the AI market research assistant built into this project. I focus on video game sales, genres, platforms, publishers, and industry trends."
+  }
 
-      <div className="border-t border-slate-800 px-4 py-3">
-        <p className="whitespace-pre-wrap text-xs leading-6 text-slate-400">
-          {source.excerpt}
-        </p>
+  if (/^(what can you do|how can you help|what do you do|help me|help)$/.test(question)) {
+    return "I can analyse video game sales, compare platforms and genres, identify leading publishers, explain regional and historical trends, and answer broader questions using the GameScope project knowledge base. Ask a specific question to get started."
+  }
 
-        <p className="mt-3 break-all text-[10px] text-slate-600">
-          Source reference: {source.source_reference}
-        </p>
-      </div>
-    </details>
-  )
+  if (/^(how are you|how are you doing)$/.test(question)) {
+    return "I'm ready to help you explore the video game market. What would you like to know?"
+  }
+
+  if (/^(thank you|thanks|thx|appreciate it)$/.test(question)) {
+    return "You're welcome! Send another question whenever you're ready."
+  }
+
+  return null
 }
 
 function MessageBubble({ message }) {
   const isUser = message.role === 'user'
+  const content = isUser
+    ? message.content
+    : cleanAnswerForDisplay(message.content)
 
   return (
     <article
-      className={`flex gap-3 ${
-        isUser ? 'flex-row-reverse' : 'flex-row'
-      }`}
+      className={`flex w-full items-start gap-3 sm:gap-4 ${isUser ? 'flex-row-reverse' : 'flex-row'
+        }`}
     >
       <div
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-          isUser
-            ? 'bg-indigo-500/10 text-indigo-400'
-            : 'border border-cyan-500/20 bg-cyan-500/10 text-cyan-400'
-        }`}
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border sm:h-10 sm:w-10 ${isUser
+            ? 'border-violet-400/20 bg-violet-400/10 text-violet-300'
+            : 'border-cyan-400/25 bg-cyan-400/10 text-cyan-300'
+          }`}
+        aria-hidden="true"
       >
-        {isUser ? (
-          <UserRound size={18} />
-        ) : (
-          <Bot size={19} />
-        )}
+        {isUser ? <UserRound size={18} /> : <Bot size={19} />}
       </div>
 
       <div
-        className={`min-w-0 max-w-[88%] space-y-3 ${
-          isUser ? 'items-end text-right' : 'items-start'
-        }`}
-      >
-        <div
-          className={`inline-block rounded-2xl px-4 py-3 text-left ${
-            isUser
-              ? 'rounded-tr-sm bg-cyan-500 text-slate-950'
-              : message.error
-                ? 'rounded-tl-sm border border-red-500/20 bg-red-500/5 text-red-200'
-                : 'rounded-tl-sm border border-slate-800 bg-slate-900 text-slate-200'
+        className={`flex min-w-0 max-w-[88%] flex-col gap-1.5 sm:max-w-[82%] ${isUser ? 'items-end' : 'items-start'
           }`}
+      >
+        <span className="px-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+          {isUser ? 'You' : 'GameScope Intelligence'}
+        </span>
+
+        <div
+          className={`min-w-0 rounded-2xl px-4 py-3.5 text-left text-sm leading-7 shadow-sm sm:px-5 ${isUser
+              ? 'rounded-tr-md border border-violet-300/20 bg-violet-500/15 text-violet-50'
+              : message.error
+                ? 'rounded-tl-md border border-rose-400/25 bg-rose-400/10 text-rose-100'
+                : 'rounded-tl-md border border-slate-700/80 bg-[#111e33] text-slate-200'
+            }`}
         >
-          <MarkdownContent content={message.content} />
+          <div className="gamescope-chat-markdown">
+            <MarkdownContent content={content} />
+          </div>
         </div>
 
-        {!isUser && (
-          <>
-            {message.sources?.length > 0 && (
-              <div className="w-full space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    Supporting evidence
-                  </p>
-
-                  <span className="text-[11px] text-slate-600">
-                    {message.sources.length} source{message.sources.length === 1 ? '' : 's'}
-                  </span>
-                </div>
-
-                {message.sources.map((source, index) => (
-                  <SourceCard
-                    key={`${source.citation_id}-${source.source_id}-${index}`}
-                    source={source}
-                  />
-                ))}
-              </div>
-            )}
-
-            {(message.model || message.retrievedDocuments !== undefined || message.answerMethod === 'analytics') && (
-              <div className="flex flex-wrap gap-2 text-[10px] text-slate-600">
-                {message.answerMethod === 'analytics' ? (
-                  <span className="rounded-full border border-cyan-500/20 px-2 py-1 text-cyan-300">
-                    Answer method: full-dataset analytics
-                  </span>
-                ) : (
-                  <>
-                    {message.model && (
-                      <span className="rounded-full border border-slate-800 px-2 py-1">
-                        Model: {message.model}
-                      </span>
-                    )}
-
-                    {message.retrievedDocuments !== undefined && (
-                      <span className="rounded-full border border-slate-800 px-2 py-1">
-                        Documents retrieved: {message.retrievedDocuments}
-                      </span>
-                    )}
-                  </>
-                )}
-              </div>
-            )}
-          </>
+        {!isUser && !message.error && (
+          <span className="px-1 text-[10px] text-slate-600">
+            {message.local ? 'Quick response' : 'GameScope answer'}
+          </span>
         )}
       </div>
     </article>
@@ -164,44 +133,60 @@ function MessageBubble({ message }) {
 
 function LoadingMessage() {
   return (
-    <div className="flex items-center gap-3 pl-1">
-      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400">
+    <div className="flex items-start gap-3 sm:gap-4" aria-live="polite">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-cyan-400/25 bg-cyan-400/10 text-cyan-300 sm:h-10 sm:w-10">
         <Bot size={19} />
       </div>
 
-      <div className="flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900 px-4 py-3">
-        <LoaderCircle
-          size={16}
-          className="animate-spin text-cyan-400"
-        />
+      <div className="rounded-2xl rounded-tl-md border border-slate-700/80 bg-[#111e33] px-4 py-3.5">
+        <div className="flex items-center gap-2.5 text-sm text-slate-400">
+          <LoaderCircle size={16} className="animate-spin text-cyan-300" />
+          <span>Thinking through your question…</span>
+        </div>
+      </div>
+    </div>
+  )
+}
 
-        <span className="text-xs text-slate-400">
-          Analyzing the question and preparing an evidence-backed answer...
-        </span>
+function CapabilityCard({ icon: Icon, title, description, tone }) {
+  const tones = {
+    cyan: 'border-cyan-400/20 bg-cyan-400/[0.06] text-cyan-300',
+    violet: 'border-violet-400/20 bg-violet-400/[0.06] text-violet-300',
+    emerald: 'border-emerald-400/20 bg-emerald-400/[0.06] text-emerald-300',
+  }
+
+  return (
+    <div className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-800/90 bg-slate-900/55 p-3.5">
+      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${tones[tone]}`}>
+        <Icon size={17} />
+      </div>
+      <div className="min-w-0">
+        <p className="truncate text-xs font-semibold text-slate-200">{title}</p>
+        <p className="mt-1 text-[11px] leading-4 text-slate-500">{description}</p>
       </div>
     </div>
   )
 }
 
 export default function AIResearchPage() {
-  const [messages, setMessages] = useState([
-    WELCOME_MESSAGE,
-  ])
-
+  const [messages, setMessages] = useState([WELCOME_MESSAGE])
   const [draft, setDraft] = useState('')
-
-  const [retrievalK, setRetrievalK] = useState('5')
-
   const [loading, setLoading] = useState(false)
-
   const [requestCount, setRequestCount] = useState(0)
+  const conversationEndRef = useRef(null)
+  const textareaRef = useRef(null)
+
+  useEffect(() => {
+    conversationEndRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'end',
+    })
+  }, [messages, loading])
 
   async function handleAsk(rawQuestion) {
     const question = rawQuestion.trim()
 
-    if (!question || loading || question.length > 2000) {
-      return
-    }
+    if (!question || loading || question.length > 2000) return
 
     const userMessage = {
       id: `user-${Date.now()}`,
@@ -209,18 +194,31 @@ export default function AIResearchPage() {
       content: question,
     }
 
-    setMessages((previous) => [
-      ...previous,
-      userMessage,
-    ])
-
+    setMessages((previous) => [...previous, userMessage])
     setDraft('')
+
+    const quickReply = getQuickReply(question)
+
+    if (quickReply) {
+      setMessages((previous) => [
+        ...previous,
+        {
+          id: `assistant-${Date.now()}`,
+          role: 'assistant',
+          content: quickReply,
+          local: true,
+        },
+      ])
+      setRequestCount((previous) => previous + 1)
+      return
+    }
+
     setLoading(true)
 
     try {
       const response = await askResearchQuestion(
         question,
-        Number(retrievalK),
+        RETRIEVAL_COUNT,
       )
 
       setMessages((previous) => [
@@ -228,15 +226,10 @@ export default function AIResearchPage() {
         {
           id: `assistant-${Date.now()}`,
           role: 'assistant',
-          content: response.answer,
-          sources: response.sources || [],
-          citationIds: response.citation_ids || [],
-          retrievedDocuments: response.retrieved_documents,
-          model: response.model,
-          answerMethod: response.answer_method || 'rag',
+          content: cleanAnswerForDisplay(response.answer),
+          error: false,
         },
       ])
-
       setRequestCount((previous) => previous + 1)
     } catch (error) {
       setMessages((previous) => [
@@ -245,7 +238,6 @@ export default function AIResearchPage() {
           id: `error-${Date.now()}`,
           role: 'assistant',
           content: getApiErrorMessage(error),
-          sources: [],
           error: true,
         },
       ])
@@ -259,158 +251,138 @@ export default function AIResearchPage() {
     handleAsk(draft)
   }
 
+  function handleComposerKeyDown(event) {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault()
+      handleAsk(draft)
+    }
+  }
+
   function handleClearChat() {
     if (loading) return
-
     setMessages([WELCOME_MESSAGE])
     setDraft('')
     setRequestCount(0)
+    textareaRef.current?.focus()
   }
 
   function applySuggestion(question) {
     if (loading) return
-
     setDraft(question)
+    textareaRef.current?.focus()
   }
 
   return (
-    <div className="space-y-7">
-
-      {/* Page header */}
-
-      <section>
-        <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-cyan-400">
-          <Sparkles size={15} />
-          Retrieval-augmented intelligence
-        </p>
-
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              AI Research Assistant
-            </h1>
-
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400 sm:text-base">
-              Ask questions about the video game industry and
-              explore evidence-backed insights using the GameScope
-              knowledge base. Quantitative category rankings are calculated
-              directly from the full cleaned dataset.
-            </p>
+    <div className="mx-auto w-full max-w-[1500px] space-y-6 sm:space-y-8">
+      {/* Page heading */}
+      <section className="flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
+        <div className="min-w-0">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-400/20 bg-violet-400/[0.07] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-violet-300">
+            <Sparkles size={13} /> AI market intelligence
           </div>
-
-          <button
-            type="button"
-            onClick={handleClearChat}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-xs font-semibold text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50"
-          >
-            <RotateCcw size={15} />
-            New conversation
-          </button>
+          <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            Research Assistant
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400 sm:text-base">
+            Explore video game sales, platforms, genres, publishers, and market trends through a conversational research workspace.
+          </p>
         </div>
+
+        <button
+          type="button"
+          onClick={handleClearChat}
+          disabled={loading}
+          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-slate-700 bg-slate-900/80 px-4 py-2.5 text-xs font-semibold text-slate-300 transition hover:border-violet-400/40 hover:bg-violet-400/10 hover:text-violet-200 disabled:cursor-not-allowed disabled:opacity-45 xl:self-auto"
+        >
+          <RotateCcw size={14} />
+          New conversation
+        </button>
       </section>
 
-      {/* RAG information */}
-
+      {/* Capability overview */}
       <section className="grid gap-3 sm:grid-cols-3">
-        {[
-          {
-            title: 'Knowledge retrieval',
-            description: 'FAISS vector database',
-          },
-          {
-            title: 'Text embeddings',
-            description: 'Sentence Transformers',
-          },
-          {
-            title: 'Language model',
-            description: 'Groq-powered responses',
-          },
-        ].map((item) => (
-          <div
-            key={item.title}
-            className="rounded-xl border border-slate-800 bg-slate-900/50 p-4"
-          >
-            <div className="flex items-center gap-2 text-cyan-400">
-              <MessageSquareText size={16} />
-
-              <span className="text-xs font-semibold text-slate-200">
-                {item.title}
-              </span>
-            </div>
-
-            <p className="mt-2 text-xs text-slate-500">
-              {item.description}
-            </p>
-          </div>
-        ))}
+        <CapabilityCard
+          icon={Database}
+          title="Dataset analysis"
+          description="Rankings from the complete games dataset"
+          tone="cyan"
+        />
+        <CapabilityCard
+          icon={BrainCircuit}
+          title="Industry knowledge"
+          description="Context from the GameScope knowledge base"
+          tone="violet"
+        />
+        <CapabilityCard
+          icon={WandSparkles}
+          title="Natural conversation"
+          description="Ask follow-up questions in plain language"
+          tone="emerald"
+        />
       </section>
 
-      {/* Chat panel */}
-
-      <section className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950">
-
-        {/* Chat header */}
-
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/60 px-5 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-500/20 bg-cyan-500/10 text-cyan-400">
+      {/* Conversation workspace */}
+      <section className="overflow-hidden rounded-2xl border border-slate-700/80 bg-[#0b1424] shadow-[0_18px_55px_rgba(0,0,0,0.22)]">
+        {/* Conversation header */}
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-gradient-to-r from-[#13243a] via-[#101c30] to-[#17172f] px-4 py-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-cyan-300/20 bg-cyan-300/10 text-cyan-200 shadow-inner">
               <Bot size={22} />
             </div>
-
-            <div>
-              <p className="text-sm font-semibold text-white">
-                GameScope Intelligence
-              </p>
-
-              <p className="mt-1 flex items-center gap-2 text-[11px] text-slate-500">
-                <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                Research assistant interface
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-white sm:text-base">GameScope Intelligence</p>
+              <p className="mt-1 flex items-center gap-2 text-[11px] text-slate-400">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-35" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                </span>
+                Ready to research
               </p>
             </div>
           </div>
 
-          <div className="text-xs text-slate-500">
-            Questions answered: {requestCount}
+          <div className="flex items-center gap-2 rounded-lg border border-slate-700/70 bg-slate-950/40 px-3 py-2">
+            <MessageSquareText size={14} className="text-violet-300" />
+            <span className="text-xs font-semibold tabular-nums text-slate-300">
+              {requestCount} {requestCount === 1 ? 'question' : 'questions'} answered
+            </span>
           </div>
-        </div>
+        </header>
 
-        {/* Message history */}
-
+        {/* Messages */}
         <div
           aria-live="polite"
           aria-label="Conversation"
-          className="min-h-[430px] max-h-[680px] space-y-7 overflow-y-auto p-5 sm:p-7"
+          className="flex min-h-[380px] max-h-[min(65vh,720px)] flex-col gap-6 overflow-y-auto overscroll-contain bg-[radial-gradient(ellipse_at_top_left,rgba(34,211,238,0.045),transparent_38%),#0b1424] px-4 py-6 sm:min-h-[460px] sm:gap-7 sm:px-7 sm:py-8"
         >
           {messages.map((message) => (
-            <MessageBubble
-              key={message.id}
-              message={message}
-            />
+            <MessageBubble key={message.id} message={message} />
           ))}
 
           {loading && <LoadingMessage />}
+          <div ref={conversationEndRef} />
         </div>
 
-        {/* Question input */}
-
-        <div className="border-t border-slate-800 bg-slate-900/40 p-4 sm:p-6">
-
-          {/* Suggested questions */}
-
-          <div className="mb-5">
-            <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Suggested research questions
-            </p>
-
-            <div className="flex flex-wrap gap-2">
-              {SUGGESTED_QUESTIONS.map((question) => (
+        {/* Composer */}
+        <div className="border-t border-slate-800 bg-[#0e192b] p-4 sm:p-6">
+          <div className="mb-4">
+            <div className="mb-2.5 flex items-center justify-between gap-3">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                Try asking
+              </p>
+              <span className="text-[10px] text-slate-600">Select a prompt to start</span>
+            </div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {SUGGESTED_QUESTIONS.map((question, index) => (
                 <button
                   key={question}
                   type="button"
                   disabled={loading}
                   onClick={() => applySuggestion(question)}
-                  className="rounded-full border border-slate-700 bg-slate-950 px-3 py-2 text-left text-[11px] text-slate-400 transition hover:border-cyan-500/40 hover:text-cyan-300 disabled:opacity-50"
+                  className={`flex min-h-11 w-full items-center rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium leading-5 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-45 ${index % 2 === 0
+                      ? 'border-cyan-400/20 bg-cyan-400/[0.06] text-cyan-100 hover:border-cyan-300/45 hover:bg-cyan-400/10 hover:shadow-cyan-950/20'
+                      : 'border-violet-400/20 bg-violet-400/[0.06] text-violet-100 hover:border-violet-300/45 hover:bg-violet-400/10 hover:shadow-violet-950/20'
+                    }`}
                 >
                   {question}
                 </button>
@@ -418,79 +390,47 @@ export default function AIResearchPage() {
             </div>
           </div>
 
-          <form
-            onSubmit={handleSubmit}
-            className="space-y-3"
-          >
-            <div className="rounded-xl border border-slate-700 bg-slate-950 p-3 transition focus-within:border-cyan-500/60">
-              <textarea
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                placeholder="Ask a question about video game market intelligence..."
-                rows={3}
-                maxLength={2000}
-                disabled={loading}
-                aria-label="Ask a research question"
-                className="w-full resize-y bg-transparent text-sm leading-6 text-white outline-none placeholder:text-slate-600 disabled:opacity-50"
-              />
+          <form onSubmit={handleSubmit} className="rounded-2xl border border-slate-700 bg-[#080f1c] p-3 transition focus-within:border-cyan-400/50 focus-within:shadow-[0_0_0_3px_rgba(34,211,238,0.07)] sm:p-4">
+            <label htmlFor="gamescope-research-input" className="sr-only">
+              Ask GameScope a research question
+            </label>
+            <textarea
+              ref={textareaRef}
+              id="gamescope-research-input"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={handleComposerKeyDown}
+              placeholder="Message GameScope Intelligence…"
+              rows={2}
+              maxLength={2000}
+              disabled={loading}
+              className="max-h-40 min-h-[58px] w-full resize-y bg-transparent px-1 py-1 text-sm leading-6 text-slate-100 outline-none placeholder:text-slate-600 disabled:opacity-50"
+            />
 
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-3">
-                <div className="flex items-center gap-2">
-                  <label
-                    htmlFor="retrieval-count"
-                    className="text-xs text-slate-500"
-                  >
-                    Sources to retrieve
-                  </label>
-
-                  <select
-                    id="retrieval-count"
-                    value={retrievalK}
-                    onChange={(event) => setRetrievalK(event.target.value)}
-                    disabled={loading}
-                    className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs text-slate-300 outline-none focus:border-cyan-500"
-                  >
-                    {[3, 5, 8, 10, 15, 20].map((count) => (
-                      <option key={count} value={count}>
-                        {count}
-                      </option>
-                    ))}
-                  </select>
-
-                  <span className="text-[10px] text-slate-600">
-                    {draft.length}/2000
-                  </span>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={loading || !draft.trim()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-5 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  {loading ? (
-                    <>
-                      <LoaderCircle
-                        size={15}
-                        className="animate-spin"
-                      />
-                      Researching
-                    </>
-                  ) : (
-                    <>
-                      <Send size={15} />
-                      Ask GameScope
-                    </>
-                  )}
-                </button>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-3">
+              <div className="flex items-center gap-2 text-[10px] text-slate-500">
+                <span className="rounded-md border border-slate-700 bg-slate-900 px-2 py-1">Enter to send</span>
+                <span className="hidden sm:inline">Shift + Enter for a new line</span>
+                <span className="tabular-nums">{draft.length}/2000</span>
               </div>
-            </div>
 
-            <p className="text-center text-[10px] leading-5 text-slate-600">
-              Broader research questions use retrieved project knowledge;
-              dataset-wide sales rankings use direct CSV aggregation.
-              Review the citations to inspect the supporting evidence.
-            </p>
+              <button
+                type="submit"
+                disabled={loading || !draft.trim()}
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2.5 text-xs font-bold text-slate-950 shadow-lg shadow-cyan-950/25 transition hover:-translate-y-0.5 hover:from-cyan-300 hover:to-blue-400 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {loading ? (
+                  <LoaderCircle size={15} className="animate-spin" />
+                ) : (
+                  <ArrowUp size={16} strokeWidth={2.5} />
+                )}
+                {loading ? 'Thinking' : 'Send message'}
+              </button>
+            </div>
           </form>
+          <p className="mt-3 text-center text-[10px] leading-5 text-slate-600">
+            GameScope uses dataset analysis for quantitative rankings and its knowledge base for broader research.
+          </p>
         </div>
       </section>
     </div>

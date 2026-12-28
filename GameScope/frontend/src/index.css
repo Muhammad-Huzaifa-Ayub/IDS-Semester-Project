@@ -1,26 +1,66 @@
+
 @import "tailwindcss";
 
-/* =========================================
-   GameScope - Global Design Foundation
-========================================= */
+/* =========================================================
+   GAMESCOPE — PREMIUM DARK ANALYTICS DESIGN SYSTEM
+   Palette: Midnight Navy + Teal + Indigo
+========================================================= */
 
 :root {
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system,
-    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: dark;
 
-  color: #e5e7eb;
-  background: #0b1120;
+  --gs-bg: #080f1d;
+  --gs-bg-deep: #060c17;
+  --gs-surface: #101b2e;
+  --gs-surface-raised: #142238;
+  --gs-surface-hover: #192941;
 
+  --gs-border: #22334c;
+  --gs-border-soft: rgba(148, 163, 184, 0.12);
+
+  --gs-teal: #22d3c5;
+  --gs-teal-bright: #5eead4;
+  --gs-teal-soft: rgba(34, 211, 197, 0.11);
+
+  --gs-indigo: #818cf8;
+  --gs-indigo-soft: rgba(129, 140, 248, 0.12);
+
+  --gs-success: #34d399;
+  --gs-warning: #fbbf24;
+  --gs-danger: #fb7185;
+
+  --gs-text: #f1f5f9;
+  --gs-text-secondary: #cbd5e1;
+  --gs-muted: #94a3b8;
+  --gs-subtle: #64748b;
+
+  --gs-sidebar-width: 304px;
+
+  font-family:
+    Inter,
+    "Segoe UI",
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+
+  font-size: 14px;
+  font-weight: 400;
   font-synthesis: none;
+  font-optical-sizing: auto;
   text-rendering: optimizeLegibility;
+
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  font-optical-sizing: auto;
-  font-weight: 400;
-
-  color-scheme: dark;
+  color: var(--gs-text);
+  background: var(--gs-bg);
 }
+
+/* =========================================================
+   GLOBAL FOUNDATION
+========================================================= */
 
 * {
   box-sizing: border-box;
@@ -30,13 +70,21 @@ html {
   min-width: 320px;
   min-height: 100%;
   scroll-behavior: smooth;
+  scrollbar-color: #334155 #080f1d;
+  scrollbar-width: thin;
 }
 
 body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background: #0b1120;
+  background:
+    radial-gradient(
+      ellipse at 48% -20%,
+      rgba(34, 211, 197, 0.055),
+      transparent 48%
+    ),
+    var(--gs-bg);
 }
 
 #root {
@@ -65,12 +113,1958 @@ a {
 
 ::selection {
   color: #ffffff;
-  background: #0891b2;
+  background: rgba(13, 148, 136, 0.75);
 }
 
-/* Accessible keyboard focus */
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
 
 :focus-visible {
-  outline: 2px solid #22d3ee;
+  outline: 2px solid var(--gs-teal);
   outline-offset: 3px;
+}
+
+input,
+textarea,
+select {
+  color-scheme: dark;
+}
+
+/* =========================================================
+   APP SHELL
+========================================================= */
+
+.gamescope-app-shell {
+  position: relative;
+  min-height: 100vh;
+  background: transparent;
+}
+
+.gamescope-main {
+  min-height: calc(100vh - 145px);
+  background: transparent;
+}
+
+/* =========================================================
+   RIGHT NAVIGATION SIDEBAR
+========================================================= */
+
+.gamescope-sidebar {
+  position: relative;
+  z-index: 50;
+
+  width: min(
+    var(--gamescope-sidebar-width, 304px),
+    calc(100vw - 32px)
+  );
+
+  flex: 0 0 min(
+    var(--gamescope-sidebar-width, 304px),
+    calc(100vw - 32px)
+  );
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(17, 29, 48, 0.99),
+      rgba(8, 16, 30, 0.99)
+    );
+
+  border-color: rgba(71, 85, 105, 0.35);
+
+  box-shadow:
+    -16px 0 45px rgba(0, 0, 0, 0.16),
+    inset 1px 0 rgba(255, 255, 255, 0.015);
+}
+
+.gamescope-brand {
+  border-color: var(--gs-border-soft);
+  background: rgba(15, 23, 42, 0.28);
+}
+
+.gamescope-brand-icon {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(34, 211, 197, 0.18),
+      rgba(99, 102, 241, 0.12)
+    );
+
+  border-color: rgba(34, 211, 197, 0.25);
+
+  box-shadow:
+    0 0 24px rgba(34, 211, 197, 0.07),
+    inset 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.gamescope-sidebar nav {
+  scrollbar-width: thin;
+  scrollbar-color: #334155 transparent;
+}
+
+.gamescope-sidebar nav::-webkit-scrollbar {
+  width: 5px;
+}
+
+.gamescope-sidebar nav::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 999px;
+}
+
+/* =========================================================
+   NAVIGATION LINKS
+========================================================= */
+
+.gamescope-nav-link {
+  position: relative;
+  overflow: hidden;
+
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.gamescope-nav-link::before {
+  position: absolute;
+  top: 23%;
+  bottom: 23%;
+  left: 0;
+
+  width: 3px;
+  border-radius: 0 6px 6px 0;
+
+  background: var(--gs-teal);
+
+  content: "";
+  opacity: 0;
+  transform: scaleY(0.45);
+
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+.gamescope-nav-link.is-active::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.gamescope-nav-link.is-active {
+  background:
+    linear-gradient(
+      100deg,
+      rgba(34, 211, 197, 0.12),
+      rgba(34, 211, 197, 0.045)
+    );
+
+  border-color: rgba(34, 211, 197, 0.19);
+
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.025),
+    0 3px 14px rgba(13, 148, 136, 0.045);
+}
+
+.gamescope-nav-link:not(.is-active):hover {
+  transform: translateX(-2px);
+}
+
+/* =========================================================
+   SIDEBAR RESIZE HANDLE
+========================================================= */
+
+.gamescope-sidebar-resize {
+  outline: none;
+  touch-action: none;
+}
+
+.gamescope-sidebar-resize::after {
+  position: absolute;
+  inset: 0 -5px;
+
+  content: "";
+  cursor: col-resize;
+}
+
+.gamescope-sidebar-resize:active span,
+.gamescope-sidebar-resize:hover span,
+.gamescope-sidebar-resize:focus-visible span {
+  box-shadow: 0 0 15px rgba(34, 211, 197, 0.34);
+}
+
+/* =========================================================
+   TOPBAR
+========================================================= */
+
+.gamescope-topbar {
+  background: rgba(8, 15, 29, 0.87);
+  border-color: var(--gs-border-soft);
+
+  box-shadow:
+    0 5px 24px rgba(0, 0, 0, 0.07);
+}
+
+.gamescope-breadcrumb-link {
+  position: relative;
+}
+
+.gamescope-breadcrumb-link::after {
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  left: 0;
+
+  height: 1px;
+  background: var(--gs-teal);
+
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+
+  transition: transform 180ms ease;
+}
+
+.gamescope-breadcrumb-link:hover::after {
+  transform: scaleX(1);
+}
+
+.gamescope-user-mark {
+  background:
+    linear-gradient(
+      140deg,
+      rgba(34, 211, 197, 0.16),
+      rgba(129, 140, 248, 0.16)
+    );
+
+  border-color: rgba(34, 211, 197, 0.22);
+
+  box-shadow:
+    0 0 18px rgba(34, 211, 197, 0.07);
+}
+
+/* =========================================================
+   STATUS INDICATOR
+========================================================= */
+
+.gamescope-status-icon {
+  background: rgba(52, 211, 153, 0.09);
+}
+
+.gamescope-status-dot {
+  box-shadow: 0 0 9px rgba(52, 211, 153, 0.55);
+  animation: gamescope-status-pulse 2.8s ease-in-out infinite;
+}
+
+.gamescope-sidebar-footer {
+  border-color: var(--gs-border-soft);
+}
+
+/* =========================================================
+   PAGE TRANSITIONS
+========================================================= */
+
+.gamescope-page-transition {
+  width: 100%;
+  min-width: 0;
+
+  animation:
+    gamescope-page-enter 240ms cubic-bezier(0.2, 0.7, 0.3, 1)
+    both;
+}
+
+@keyframes gamescope-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gamescope-status-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    box-shadow: 0 0 5px rgba(52, 211, 153, 0.25);
+  }
+
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 11px rgba(52, 211, 153, 0.6);
+  }
+}
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.gamescope-footer {
+  color: var(--gs-subtle);
+  border-color: var(--gs-border-soft);
+  background: rgba(8, 15, 29, 0.3);
+  letter-spacing: 0.025em;
+}
+
+/* =========================================================
+   SUBTLE CARD INTERACTIONS
+========================================================= */
+
+@media (hover: hover) and (pointer: fine) {
+  .gamescope-main [class*="rounded-2xl"][class*="border"] {
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .gamescope-main [class*="rounded-2xl"][class*="border"]:hover {
+    border-color: rgba(100, 116, 139, 0.48);
+  }
+}
+
+/* =========================================================
+   RESPONSIVE NAVIGATION
+========================================================= */
+
+@media (max-width: 1023px) {
+  .gamescope-sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+
+    width: min(
+      var(--gamescope-sidebar-width, 304px),
+      calc(100vw - 32px)
+    );
+
+    max-width: 440px;
+  }
+
+  .gamescope-main {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .gamescope-main {
+    padding-top: 1.25rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .gamescope-topbar {
+    height: 68px;
+  }
+}
+
+/* =========================================================
+   REDUCED MOTION ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =========================================================
+   GAMESCOPE VISUAL UPGRADE — TYPOGRAPHY & MOTION
+========================================================= */
+
+/* Left sidebar depth and resize alignment */
+
+.gamescope-sidebar {
+  box-shadow:
+    16px 0 45px rgba(0, 0, 0, 0.17),
+    inset -1px 0 rgba(255, 255, 255, 0.015);
+}
+
+.gamescope-sidebar-resize {
+  right: 0;
+  left: auto;
+}
+
+/* Refined heading typography */
+
+.gamescope-main h1,
+.gamescope-main h2,
+.gamescope-main h3,
+.gamescope-main h4 {
+  font-family:
+    "Segoe UI Variable Display",
+    "Aptos Display",
+    "Inter",
+    "Segoe UI",
+    sans-serif;
+
+  line-height: 1.2;
+}
+
+.gamescope-main h1 {
+  font-size: clamp(1.65rem, 2.5vw, 2.15rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+
+  background: linear-gradient(105deg,
+      #f8fafc 0%,
+      #99f6e4 55%,
+      #a5b4fc 100%);
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gamescope-main h2 {
+  color: #c4b5fd;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+.gamescope-main h3 {
+  color: #67e8f9;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.gamescope-main h4 {
+  color: #dbeafe;
+  font-weight: 650;
+}
+
+/* Improve supporting text contrast */
+
+.gamescope-main .text-slate-100 {
+  color: #f1f5f9;
+}
+
+.gamescope-main .text-slate-300 {
+  color: #d1dbea;
+}
+
+.gamescope-main .text-slate-400 {
+  color: #a9b8cb;
+}
+
+.gamescope-main .text-slate-500 {
+  color: #8596ad;
+}
+
+/* =========================================================
+   STRONGER PAGE ENTRANCE ANIMATION
+========================================================= */
+
+.gamescope-page-transition {
+  animation: gamescope-page-enter 480ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+}
+
+@keyframes gamescope-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(2px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* =========================================================
+   ANALYTICS CARD ENTRANCE ANIMATIONS
+========================================================= */
+
+.gamescope-page-transition [class*="rounded-2xl"][class*="border"] {
+  animation: gamescope-card-enter 520ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+
+  transition:
+    transform 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.gamescope-page-transition [class*="rounded-2xl"][class*="border"]:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.gamescope-page-transition [class*="rounded-2xl"][class*="border"]:nth-child(3) {
+  animation-delay: 85ms;
+}
+
+.gamescope-page-transition [class*="rounded-2xl"][class*="border"]:nth-child(4) {
+  animation-delay: 125ms;
+}
+
+.gamescope-page-transition [class*="rounded-2xl"][class*="border"]:nth-child(5) {
+  animation-delay: 165ms;
+}
+
+@keyframes gamescope-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(13px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================================
+   INTERACTIVE HOVER FEEDBACK
+========================================================= */
+
+@media (hover: hover) and (pointer: fine) {
+  .gamescope-main [class*="rounded-2xl"][class*="border"]:hover {
+    transform: translateY(-3px);
+    border-color: rgba(34, 211, 197, 0.3);
+
+    box-shadow:
+      0 12px 28px rgba(0, 0, 0, 0.16),
+      0 0 16px rgba(34, 211, 197, 0.035);
+  }
+
+  .gamescope-main button:not(:disabled) {
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease,
+      border-color 180ms ease,
+      background-color 180ms ease;
+  }
+
+  .gamescope-main button:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+
+  .gamescope-main button:not(:disabled):active {
+    transform: translateY(0) scale(0.98);
+  }
+}
+
+/* =========================================================
+   INPUT FOCUS ACCENT
+========================================================= */
+
+.gamescope-main input:focus-visible,
+.gamescope-main textarea:focus-visible,
+.gamescope-main select:focus-visible {
+  border-color: rgba(34, 211, 197, 0.65);
+  box-shadow: 0 0 0 3px rgba(34, 211, 197, 0.09);
+}
+
+/* =========================================================
+   MOTION ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .gamescope-page-transition,
+  .gamescope-page-transition [class*="rounded-2xl"][class*="border"],
+  .gamescope-status-dot {
+    animation: none !important;
+    transition: none !important;
+    filter: none !important;
+    transform: none !important;
+  }
+}
+
+/*
+ * GameScope — Neon Intelligence
+ * Supplemental theme for Tailwind CSS v4.
+ * Import this file immediately after `@import "tailwindcss";` in index.css.
+ */
+
+:root {
+  color-scheme: dark;
+  --gs-bg: #080d18;
+  --gs-bg-soft: #0d1628;
+  --gs-surface: #111e33;
+  --gs-surface-raised: #172842;
+  --gs-border: #293d5b;
+  --gs-text: #f8faff;
+  --gs-text-secondary: #b8c7dc;
+  --gs-text-muted: #91a3bd;
+  --gs-blue: #3b82f6;
+  --gs-cyan: #22d3ee;
+  --gs-violet: #a78bfa;
+  --gs-emerald: #34d399;
+  --gs-amber: #fbbf24;
+  --gs-rose: #fb7185;
+  --gs-radius: 1.1rem;
+  --gs-shadow: 0 18px 45px rgb(0 0 0 / 18%);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  scroll-behavior: smooth;
+  scrollbar-color: #385273 #0a1221;
+  background: var(--gs-bg);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  color: var(--gs-text);
+  background:
+    radial-gradient(ellipse at 8% 0%, rgb(59 130 246 / 13%), transparent 34rem),
+    radial-gradient(ellipse at 92% 12%, rgb(167 139 250 / 10%), transparent 31rem),
+    linear-gradient(145deg, #080d18 0%, #0a1323 48%, #080d18 100%);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body::before {
+  position: fixed;
+  z-index: 0;
+  pointer-events: none;
+  content: "";
+  inset: 0;
+  opacity: 0.13;
+  background-image:
+    linear-gradient(rgb(148 163 184 / 7%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(148 163 184 / 7%) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(to bottom, black, transparent 76%);
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  min-height: 100dvh;
+  isolation: isolate;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--gs-cyan);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: #04111e;
+  background: #67e8f9;
+}
+
+/* Scrollbars */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #344c6d transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: #344c6d;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #4b6c97;
+  background-clip: padding-box;
+}
+
+/* Application frame and persistent sidebar */
+
+.gamescope-app-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  align-items: stretch;
+  background: transparent;
+}
+
+.gamescope-sidebar {
+  width: min(var(--gamescope-sidebar-width, 304px), calc(100vw - 1.25rem));
+  height: 100dvh;
+  max-height: 100dvh;
+  color: var(--gs-text-secondary);
+  border-color: rgb(71 98 135 / 42%);
+  background:
+    radial-gradient(ellipse at 0% 0%, rgb(59 130 246 / 12%), transparent 23rem),
+    linear-gradient(180deg, rgb(15 28 48 / 98%) 0%, rgb(9 18 32 / 99%) 100%);
+  box-shadow: 18px 0 50px rgb(0 0 0 / 24%);
+  overscroll-behavior: contain;
+}
+
+.gamescope-brand {
+  border-color: rgb(71 98 135 / 38%);
+  background: linear-gradient(105deg, rgb(23 40 66 / 82%), rgb(13 22 40 / 70%));
+}
+
+.gamescope-brand-icon {
+  border-color: rgb(34 211 238 / 30%);
+  color: #a5f3fc;
+  background: linear-gradient(145deg, rgb(34 211 238 / 19%), rgb(59 130 246 / 13%));
+  box-shadow: 0 7px 24px rgb(34 211 238 / 10%), inset 0 1px rgb(255 255 255 / 8%);
+}
+
+.gamescope-brand h1 {
+  color: transparent !important;
+  background: linear-gradient(100deg, #ffffff 4%, #a5f3fc 55%, #c4b5fd 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+.gamescope-brand p {
+  color: #8ea3c0 !important;
+}
+
+.gamescope-nav-link {
+  min-height: 46px;
+  border-radius: 0.85rem;
+  letter-spacing: 0.005em;
+}
+
+.gamescope-nav-link.is-active {
+  position: relative;
+  overflow: hidden;
+  color: #e0faff !important;
+  border-color: rgb(34 211 238 / 27%) !important;
+  background: linear-gradient(100deg, rgb(34 211 238 / 16%), rgb(59 130 246 / 10%) 58%, rgb(167 139 250 / 9%)) !important;
+  box-shadow: inset 0 1px rgb(255 255 255 / 5%), 0 8px 22px rgb(3 105 161 / 10%);
+}
+
+.gamescope-nav-link.is-active::before {
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(180deg, var(--gs-cyan), var(--gs-blue));
+  content: "";
+}
+
+.gamescope-nav-link:not(.is-active):hover {
+  color: #e4edfa !important;
+  border-color: rgb(100 130 170 / 28%) !important;
+  background: rgb(36 55 82 / 65%) !important;
+}
+
+.gamescope-sidebar-footer {
+  border-color: rgb(71 98 135 / 38%);
+  background: linear-gradient(180deg, transparent, rgb(6 13 25 / 45%));
+}
+
+.gamescope-sidebar-footer > div {
+  border-color: rgb(71 98 135 / 43%) !important;
+  background: linear-gradient(130deg, rgb(23 40 66 / 88%), rgb(13 22 40 / 88%)) !important;
+  box-shadow: inset 0 1px rgb(255 255 255 / 4%);
+}
+
+.gamescope-status-icon {
+  background: rgb(52 211 153 / 11%);
+}
+
+.gamescope-status-dot {
+  box-shadow: 0 0 0 4px rgb(52 211 153 / 9%), 0 0 15px rgb(52 211 153 / 45%);
+}
+
+.gamescope-sidebar-resize {
+  z-index: 30;
+}
+
+.gamescope-sidebar-resize:hover span,
+.gamescope-sidebar-resize:focus-visible span {
+  background: var(--gs-cyan);
+}
+
+/* Topbar, breadcrumb, workspace mark */
+
+.gamescope-topbar {
+  border-color: rgb(71 98 135 / 38%);
+  background: rgb(8 15 27 / 82%);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 12%);
+}
+
+.gamescope-topbar button {
+  border-color: rgb(71 98 135 / 55%);
+  background: linear-gradient(145deg, rgb(23 40 66 / 88%), rgb(13 22 40 / 90%));
+}
+
+.gamescope-topbar button:hover {
+  border-color: rgb(34 211 238 / 55%);
+  color: #a5f3fc;
+  box-shadow: 0 0 0 3px rgb(34 211 238 / 7%);
+}
+
+.gamescope-breadcrumb-link:hover {
+  color: #67e8f9 !important;
+}
+
+.gamescope-topbar [aria-current="page"] {
+  color: #67e8f9 !important;
+}
+
+.gamescope-user-mark {
+  border-color: rgb(167 139 250 / 42%);
+  color: #ddd6fe !important;
+  background: linear-gradient(145deg, rgb(59 130 246 / 18%), rgb(167 139 250 / 18%));
+  box-shadow: inset 0 1px rgb(255 255 255 / 8%), 0 6px 18px rgb(59 130 246 / 10%);
+}
+
+.gamescope-main {
+  min-width: 0;
+  color: var(--gs-text-secondary);
+}
+
+.gamescope-main .text-slate-400 {
+  color: #b4c3d8 !important;
+}
+
+.gamescope-main .text-slate-500 {
+  color: #91a3bd !important;
+}
+
+.gamescope-main .text-slate-600 {
+  color: #7186a5 !important;
+}
+
+.gamescope-footer {
+  border-color: rgb(71 98 135 / 32%);
+  background: rgb(8 15 27 / 45%);
+}
+
+/* Shared page panels: intentional styling across all five modules */
+
+.gamescope-main .rounded-2xl.border {
+  border-color: rgb(63 87 121 / 53%) !important;
+  background-color: rgb(17 30 51 / 88%);
+  box-shadow: 0 15px 38px rgb(0 0 0 / 15%), inset 0 1px rgb(255 255 255 / 3%);
+}
+
+.gamescope-main .rounded-2xl.border:hover {
+  border-color: rgb(88 117 158 / 63%) !important;
+}
+
+.gamescope-main .rounded-xl.border {
+  border-color: rgb(63 87 121 / 55%);
+}
+
+.gamescope-main h1,
+.gamescope-main h2,
+.gamescope-main h3 {
+  text-wrap: balance;
+}
+
+.gamescope-main h1 {
+  letter-spacing: -0.035em;
+}
+
+.gamescope-main h2 {
+  color: #e6edff;
+}
+
+/* Tables */
+
+.gamescope-main table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: #dce7f7;
+  font-variant-numeric: tabular-nums;
+}
+
+.gamescope-main thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.gamescope-main thead th {
+  color: #b9c9e0 !important;
+  border-bottom: 1px solid rgb(91 119 158 / 45%);
+  background: #101d31 !important;
+  letter-spacing: 0.11em;
+  white-space: nowrap;
+}
+
+.gamescope-main tbody tr {
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.gamescope-main tbody tr:nth-child(odd) {
+  background-color: rgb(18 33 55 / 42%);
+}
+
+.gamescope-main tbody tr:nth-child(even) {
+  background-color: rgb(9 18 32 / 34%);
+}
+
+.gamescope-main tbody tr:hover {
+  background-color: rgb(34 211 238 / 8%) !important;
+  box-shadow: inset 3px 0 0 rgb(34 211 238 / 70%);
+}
+
+.gamescope-main tbody td {
+  border-bottom: 1px solid rgb(63 87 121 / 26%);
+}
+
+.gamescope-main tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Inputs and selects */
+
+.gamescope-main input,
+.gamescope-main textarea,
+.gamescope-main select {
+  min-width: 0;
+  color: #eaf2ff;
+  border-color: #344b6c;
+  background-color: #0b1628;
+  accent-color: var(--gs-cyan);
+}
+
+.gamescope-main input::placeholder,
+.gamescope-main textarea::placeholder {
+  color: #7186a5;
+  opacity: 1;
+}
+
+.gamescope-main input:hover,
+.gamescope-main textarea:hover,
+.gamescope-main select:hover {
+  border-color: #527097;
+}
+
+.gamescope-main input:focus,
+.gamescope-main textarea:focus,
+.gamescope-main select:focus {
+  border-color: var(--gs-cyan);
+  box-shadow: 0 0 0 3px rgb(34 211 238 / 10%);
+  outline: none;
+}
+
+.gamescope-main option {
+  color: #eaf2ff;
+  background: #0b1628;
+}
+
+/* Recharts polish */
+
+.gamescope-main .recharts-cartesian-grid line {
+  stroke: rgb(83 107 142 / 29%);
+}
+
+.gamescope-main .recharts-cartesian-axis-tick-value {
+  fill: #91a3bd;
+}
+
+.gamescope-main .recharts-tooltip-cursor {
+  fill: rgb(34 211 238 / 7%);
+}
+
+.gamescope-main .recharts-legend-item-text {
+  color: #b8c7dc !important;
+}
+
+/* Motion: restrained, with reduced-motion support below */
+
+.gamescope-page-transition {
+  animation: gs-page-enter 420ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.gamescope-page-transition > * {
+  animation: gs-content-enter 520ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.gamescope-page-transition > *:nth-child(2) { animation-delay: 35ms; }
+.gamescope-page-transition > *:nth-child(3) { animation-delay: 70ms; }
+.gamescope-page-transition > *:nth-child(4) { animation-delay: 105ms; }
+
+@keyframes gs-page-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes gs-content-enter {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes gs-status-pulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgb(52 211 153 / 8%), 0 0 12px rgb(52 211 153 / 35%); }
+  50% { box-shadow: 0 0 0 6px rgb(52 211 153 / 4%), 0 0 18px rgb(52 211 153 / 55%); }
+}
+
+.gamescope-status-dot {
+  animation: gs-status-pulse 2.8s ease-in-out infinite;
+}
+
+/* Mobile layout */
+
+@media (max-width: 639px) {
+  .gamescope-topbar {
+    height: 68px;
+    padding-inline: 0.875rem;
+  }
+
+  .gamescope-main {
+    padding-inline: 0.875rem;
+    padding-top: 1.25rem;
+    padding-bottom: 1.75rem;
+  }
+
+  .gamescope-main .rounded-2xl.border {
+    border-radius: 1rem;
+  }
+
+  .gamescope-sidebar {
+    width: min(var(--gamescope-sidebar-width, 304px), calc(100vw - 1rem));
+    box-shadow: 20px 0 55px rgb(0 0 0 / 48%);
+  }
+
+  .gamescope-main table {
+    min-width: 620px;
+  }
+
+  .gamescope-main button,
+  .gamescope-main select,
+  .gamescope-main input,
+  .gamescope-main textarea {
+    max-width: 100%;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .gamescope-main {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =========================================================
+   GAME SCOPE — NEON INTELLIGENCE PAGE SYSTEM
+   Scoped component styles for Dashboard, Prediction, AI, Dataset
+========================================================= */
+
+:root {
+  --gs-bg: #080d18;
+  --gs-bg-soft: #0d1628;
+  --gs-surface: #111e33;
+  --gs-surface-raised: #172842;
+  --gs-border: #293d5b;
+  --gs-text: #f8faff;
+  --gs-text-secondary: #b8c7dc;
+  --gs-text-muted: #91a3bd;
+  --gs-blue: #3b82f6;
+  --gs-cyan: #22d3ee;
+  --gs-violet: #a78bfa;
+  --gs-emerald: #34d399;
+  --gs-amber: #fbbf24;
+  --gs-rose: #fb7185;
+}
+
+/* The sidebar must remain attached to the viewport while the document scrolls.
+   The flex wrapper controls its desktop width and collapse animation. */
+
+.gamescope-sidebar {
+  position: fixed !important;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  z-index: 50;
+}
+
+@media (min-width: 1024px) {
+  .gamescope-sidebar {
+    position: sticky !important;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+}
+
+.gamescope-sidebar nav {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.gamescope-sidebar-footer,
+.gamescope-brand {
+  flex-shrink: 0;
+}
+
+/* Shared page foundation */
+
+.gamescope-main {
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.gs-page {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--gs-text-secondary);
+}
+
+.gs-page > *,
+.gs-page section,
+.gs-page article,
+.gs-page .grid > * {
+  min-width: 0;
+}
+
+.gs-page-title {
+  color: #f8faff !important;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  text-shadow: 0 8px 36px rgb(59 130 246 / 12%);
+}
+
+.gs-page-intro > p:first-child,
+.gs-section-heading > p:first-child {
+  color: var(--gs-cyan);
+}
+
+.gs-section-heading h2 {
+  color: #e9f0ff !important;
+  font-size: 1rem;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+}
+
+.gs-section-heading p {
+  color: #95a8c4 !important;
+}
+
+/* Purposeful surfaces */
+
+.gamescope-main .gs-chart-card,
+.gamescope-main .gs-panel,
+.gamescope-main .gs-filter-panel,
+.gamescope-main .gs-table-panel,
+.gamescope-main .gs-capability-card {
+  border: 1px solid rgb(76 105 148 / 43%) !important;
+  background:
+    linear-gradient(145deg, rgb(21 38 64 / 96%), rgb(13 24 42 / 96%)) !important;
+  box-shadow:
+    0 18px 42px rgb(0 0 0 / 16%),
+    inset 0 1px rgb(255 255 255 / 3%);
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.gamescope-main .gs-chart-card:hover,
+.gamescope-main .gs-capability-card:hover {
+  border-color: rgb(112 145 193 / 62%) !important;
+  box-shadow:
+    0 20px 46px rgb(0 0 0 / 22%),
+    0 0 22px rgb(59 130 246 / 5%),
+    inset 0 1px rgb(255 255 255 / 4%);
+}
+
+.gs-chart-tooltip {
+  border-color: rgb(91 122 170 / 55%) !important;
+  background: rgb(7 15 29 / 96%) !important;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 38%);
+  backdrop-filter: blur(14px);
+}
+
+/* Dashboard hero */
+
+.gs-dashboard-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: rgb(34 211 238 / 25%) !important;
+  background:
+    radial-gradient(circle at 88% 12%, rgb(167 139 250 / 18%), transparent 17rem),
+    radial-gradient(circle at 4% 100%, rgb(34 211 238 / 12%), transparent 22rem),
+    linear-gradient(112deg, #142b48 0%, #10213a 54%, #101a30 100%) !important;
+  box-shadow: 0 20px 48px rgb(0 0 0 / 18%), inset 0 1px rgb(255 255 255 / 6%);
+}
+
+.gs-dashboard-hero::after {
+  position: absolute;
+  right: 12%;
+  bottom: -4.5rem;
+  z-index: -1;
+  width: 15rem;
+  height: 15rem;
+  border: 1px solid rgb(34 211 238 / 12%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 24px rgb(34 211 238 / 3%), 0 0 0 48px rgb(167 139 250 / 3%);
+  content: "";
+  pointer-events: none;
+}
+
+.gs-dashboard-hero-mark {
+  color: #a5f3fc !important;
+  border-color: rgb(34 211 238 / 30%) !important;
+  background: linear-gradient(145deg, rgb(34 211 238 / 17%), rgb(59 130 246 / 16%)) !important;
+  box-shadow: 0 0 32px rgb(34 211 238 / 12%), inset 0 1px rgb(255 255 255 / 8%);
+}
+
+/* Coloured KPI cards */
+
+.gs-kpi-card,
+.gs-stat-card {
+  --gs-accent: #22d3ee;
+  --gs-accent-soft: rgb(34 211 238 / 11%);
+  position: relative;
+  isolation: isolate;
+  border-color: color-mix(in srgb, var(--gs-accent) 34%, #293d5b) !important;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--gs-accent) 10%, #14243d), #101b30 75%) !important;
+  box-shadow: 0 14px 34px rgb(0 0 0 / 15%), inset 0 1px rgb(255 255 255 / 4%);
+}
+
+.gs-kpi-card::before,
+.gs-stat-card::before {
+  position: absolute;
+  top: 0;
+  right: 1.1rem;
+  left: 1.1rem;
+  height: 2px;
+  border-radius: 0 0 999px 999px;
+  background: linear-gradient(90deg, transparent, var(--gs-accent), transparent);
+  content: "";
+}
+
+.gs-kpi-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--gs-accent) 58%, #293d5b) !important;
+  box-shadow: 0 20px 42px rgb(0 0 0 / 24%), 0 0 22px color-mix(in srgb, var(--gs-accent) 10%, transparent);
+}
+
+.gs-kpi-glow {
+  background: var(--gs-accent);
+  opacity: 0.16;
+}
+
+.gs-kpi-icon,
+.gs-stat-icon {
+  color: var(--gs-accent) !important;
+  border-color: color-mix(in srgb, var(--gs-accent) 32%, transparent) !important;
+  background: var(--gs-accent-soft) !important;
+}
+
+.gs-kpi-track,
+.gs-stat-accent {
+  background: color-mix(in srgb, var(--gs-accent) 13%, #182a43);
+}
+
+.gs-kpi-track span,
+.gs-stat-accent span {
+  background: linear-gradient(90deg, var(--gs-accent), color-mix(in srgb, var(--gs-accent) 45%, white));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--gs-accent) 35%, transparent);
+}
+
+.gs-tone-cyan { --gs-accent: #22d3ee; --gs-accent-soft: rgb(34 211 238 / 12%); }
+.gs-tone-emerald { --gs-accent: #34d399; --gs-accent-soft: rgb(52 211 153 / 12%); }
+.gs-tone-blue { --gs-accent: #60a5fa; --gs-accent-soft: rgb(96 165 250 / 12%); }
+.gs-tone-violet { --gs-accent: #a78bfa; --gs-accent-soft: rgb(167 139 250 / 12%); }
+.gs-tone-amber { --gs-accent: #fbbf24; --gs-accent-soft: rgb(251 191 36 / 12%); }
+.gs-tone-rose { --gs-accent: #fb7185; --gs-accent-soft: rgb(251 113 133 / 12%); }
+
+/* Premium data tables */
+
+.gamescope-main .gs-data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: #dce8f8;
+  font-variant-numeric: tabular-nums;
+}
+
+.gamescope-main .gs-data-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+.gamescope-main .gs-data-table thead th {
+  padding-top: 0.95rem;
+  padding-bottom: 0.95rem;
+  color: #c5d6ef !important;
+  border-bottom: 1px solid rgb(91 124 171 / 50%);
+  background: linear-gradient(180deg, #172944, #122039) !important;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.gamescope-main .gs-data-table tbody tr {
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.gamescope-main .gs-data-table tbody tr:nth-child(odd) {
+  background: rgb(22 39 64 / 48%);
+}
+
+.gamescope-main .gs-data-table tbody tr:nth-child(even) {
+  background: rgb(10 20 36 / 44%);
+}
+
+.gamescope-main .gs-data-table tbody tr:hover {
+  background: rgb(59 130 246 / 11%) !important;
+  box-shadow: inset 3px 0 0 #3b82f6;
+}
+
+.gamescope-main .gs-data-table tbody td {
+  border-bottom: 1px solid rgb(74 101 140 / 25%);
+}
+
+.gamescope-main .gs-data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.gs-rank-badge {
+  display: inline-flex;
+  min-width: 2rem;
+  height: 1.8rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(96 165 250 / 25%);
+  border-radius: 0.65rem;
+  color: #bfdbfe;
+  background: rgb(59 130 246 / 12%);
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.gs-tag,
+.gs-value-pill {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--gs-accent, #60a5fa) 28%, transparent);
+  border-radius: 999px;
+  padding: 0.3rem 0.62rem;
+  color: var(--gs-accent, #bfdbfe);
+  background: var(--gs-accent-soft, rgb(96 165 250 / 10%));
+  font-size: 0.68rem;
+  font-weight: 750;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gs-publisher-label {
+  color: #b8c7dc;
+  font-weight: 550;
+}
+
+.gs-sales-cell {
+  color: #6ee7b7 !important;
+}
+
+/* Forms and controls */
+
+.gamescope-main .gs-control {
+  border: 1px solid #385174 !important;
+  border-radius: 0.85rem;
+  color: #edf4ff !important;
+  background: #0a1629 !important;
+  box-shadow: inset 0 1px rgb(255 255 255 / 2%);
+}
+
+.gamescope-main .gs-control:hover {
+  border-color: #6485b2 !important;
+}
+
+.gamescope-main .gs-control:focus,
+.gamescope-main .gs-control:focus-visible {
+  border-color: var(--gs-cyan) !important;
+  box-shadow: 0 0 0 3px rgb(34 211 238 / 13%), 0 0 18px rgb(34 211 238 / 6%);
+  outline: none;
+}
+
+.gs-field-label {
+  color: #c2d1e6 !important;
+}
+
+.gs-button {
+  min-height: 42px;
+  border-radius: 0.85rem;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease,
+    box-shadow 160ms ease,
+    color 160ms ease;
+}
+
+.gs-button:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.gs-button-primary {
+  color: #071426 !important;
+  border: 1px solid rgb(125 211 252 / 30%);
+  background: linear-gradient(105deg, #22d3ee, #60a5fa 65%, #818cf8) !important;
+  box-shadow: 0 8px 22px rgb(34 211 238 / 16%), inset 0 1px rgb(255 255 255 / 32%);
+}
+
+.gs-button-primary:hover:not(:disabled) {
+  box-shadow: 0 11px 28px rgb(34 211 238 / 25%), 0 0 0 3px rgb(34 211 238 / 8%);
+  filter: saturate(1.12) brightness(1.04);
+  transform: translateY(-1px);
+}
+
+.gs-button-secondary {
+  color: #cbd9ec !important;
+  border-color: #3b5273 !important;
+  background: linear-gradient(145deg, #172943, #101c30) !important;
+}
+
+.gs-button-secondary:hover:not(:disabled) {
+  color: #f8faff !important;
+  border-color: #6688b7 !important;
+  background: #1a2e4b !important;
+  box-shadow: 0 7px 20px rgb(0 0 0 / 15%);
+}
+
+/* Prediction workspace */
+
+.gs-prediction-banner {
+  border-color: rgb(59 130 246 / 34%) !important;
+  background:
+    radial-gradient(circle at 4% 50%, rgb(34 211 238 / 11%), transparent 16rem),
+    linear-gradient(110deg, rgb(21 46 78 / 96%), rgb(16 29 50 / 96%)) !important;
+  box-shadow: inset 0 1px rgb(255 255 255 / 4%);
+}
+
+.gs-prediction-banner > div:first-child {
+  color: #67e8f9 !important;
+  border-color: rgb(34 211 238 / 30%) !important;
+  background: rgb(34 211 238 / 11%) !important;
+}
+
+.gs-prediction-result {
+  border-color: rgb(52 211 153 / 34%) !important;
+  background:
+    radial-gradient(circle at 100% 0%, rgb(52 211 153 / 12%), transparent 17rem),
+    linear-gradient(145deg, rgb(16 51 48 / 96%), rgb(13 29 39 / 96%)) !important;
+  box-shadow: 0 18px 42px rgb(0 0 0 / 18%), inset 0 1px rgb(255 255 255 / 4%);
+}
+
+.gs-prediction-result h2 {
+  color: #ecfdf5 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.gs-empty-result {
+  border-color: rgb(96 165 250 / 38%) !important;
+  background:
+    radial-gradient(circle at 50% 30%, rgb(59 130 246 / 11%), transparent 16rem),
+    linear-gradient(145deg, rgb(17 31 53 / 75%), rgb(10 20 36 / 75%)) !important;
+}
+
+.gs-empty-result > div:first-child {
+  border-color: rgb(96 165 250 / 36%) !important;
+  background: rgb(59 130 246 / 13%) !important;
+  color: #93c5fd !important;
+}
+
+.gs-model-details {
+  border-color: rgb(167 139 250 / 25%) !important;
+  background: linear-gradient(145deg, rgb(35 31 67 / 60%), rgb(14 25 43 / 96%)) !important;
+}
+
+/* AI research assistant */
+
+.gs-ai-capabilities > div:nth-child(1) {
+  border-color: rgb(34 211 238 / 34%) !important;
+}
+.gs-ai-capabilities > div:nth-child(2) {
+  border-color: rgb(167 139 250 / 34%) !important;
+}
+.gs-ai-capabilities > div:nth-child(3) {
+  border-color: rgb(52 211 153 / 34%) !important;
+}
+
+.gs-ai-capabilities > div:nth-child(1) svg { color: #22d3ee; }
+.gs-ai-capabilities > div:nth-child(2) svg { color: #a78bfa; }
+.gs-ai-capabilities > div:nth-child(3) svg { color: #34d399; }
+
+.gs-ai-chat-panel {
+  border-color: rgb(75 103 145 / 52%) !important;
+  background: #0a1425 !important;
+  box-shadow: 0 22px 55px rgb(0 0 0 / 22%), inset 0 1px rgb(255 255 255 / 3%);
+}
+
+.gs-ai-chat-header {
+  border-color: rgb(73 99 139 / 38%) !important;
+  background:
+    radial-gradient(circle at 5% 0%, rgb(34 211 238 / 10%), transparent 18rem),
+    linear-gradient(100deg, #172a46, #111f35) !important;
+}
+
+.gs-chat-history {
+  background:
+    radial-gradient(circle at 95% 7%, rgb(167 139 250 / 5%), transparent 20rem),
+    #0b1526;
+  overscroll-behavior: contain;
+}
+
+.gs-message-avatar {
+  border-color: rgb(96 128 174 / 35%) !important;
+  background-color: #14243d !important;
+}
+
+.gs-message-user .gs-message-avatar {
+  color: #c4b5fd !important;
+  border-color: rgb(167 139 250 / 34%) !important;
+  background: rgb(167 139 250 / 12%) !important;
+}
+
+.gs-message-assistant .gs-message-avatar {
+  color: #67e8f9 !important;
+  border-color: rgb(34 211 238 / 34%) !important;
+  background: rgb(34 211 238 / 11%) !important;
+}
+
+.gs-message-bubble {
+  max-width: min(100%, 68rem);
+  box-shadow: 0 10px 25px rgb(0 0 0 / 12%);
+  overflow-wrap: anywhere;
+}
+
+.gs-message-user-bubble {
+  color: #061326 !important;
+  border: 1px solid rgb(147 197 253 / 38%);
+  background: linear-gradient(120deg, #67e8f9, #60a5fa 62%, #a78bfa) !important;
+  font-weight: 550;
+}
+
+.gs-message-assistant-bubble {
+  color: #e2ebfa !important;
+  border-color: rgb(76 105 148 / 47%) !important;
+  background: linear-gradient(145deg, #172842, #111e33) !important;
+}
+
+.gs-message-error {
+  border-color: rgb(251 113 133 / 30%) !important;
+  background: rgb(127 29 29 / 15%) !important;
+}
+
+.gs-source-card {
+  border-color: rgb(77 104 145 / 40%) !important;
+  background: #101d31 !important;
+}
+
+.gs-source-card[open] {
+  border-color: rgb(34 211 238 / 38%) !important;
+}
+
+.gs-chat-composer {
+  border-color: rgb(72 99 138 / 40%) !important;
+  background: linear-gradient(180deg, #101d31, #0c1729) !important;
+}
+
+.gs-suggestion-chip {
+  border-color: rgb(88 113 153 / 55%) !important;
+  background: linear-gradient(145deg, #182943, #111d31) !important;
+}
+
+.gs-suggestion-chip:hover:not(:disabled) {
+  color: #e0f2fe !important;
+  border-color: rgb(34 211 238 / 58%) !important;
+  background: rgb(34 211 238 / 10%) !important;
+  transform: translateY(-1px);
+}
+
+.gs-chat-input-shell {
+  border-color: #405a7d !important;
+  background: #091426 !important;
+}
+
+.gs-chat-input-shell:focus-within {
+  border-color: #22d3ee !important;
+  box-shadow: 0 0 0 3px rgb(34 211 238 / 10%);
+}
+
+/* Dataset explorer */
+
+.gs-stat-card {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.gs-filter-panel {
+  position: relative;
+  background:
+    radial-gradient(circle at 100% 0%, rgb(59 130 246 / 7%), transparent 16rem),
+    linear-gradient(145deg, #152641, #101c30) !important;
+}
+
+.gs-table-panel {
+  background: #0d192b !important;
+}
+
+.gs-table-panel > div:first-child {
+  background: linear-gradient(105deg, #172943, #122039);
+}
+
+.gs-page-count {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgb(167 139 250 / 30%);
+  border-radius: 999px;
+  padding: 0.42rem 0.75rem;
+  color: #ddd6fe !important;
+  background: rgb(167 139 250 / 10%);
+}
+
+.gs-dataset-page .gs-tag {
+  font-size: 0.66rem;
+}
+
+.gs-dataset-page .gs-sales-cell {
+  color: #67e8f9 !important;
+  text-shadow: 0 0 14px rgb(34 211 238 / 12%);
+}
+
+/* Alerts and focus states */
+
+.gs-alert-danger {
+  border-color: rgb(251 113 133 / 35%) !important;
+  background: rgb(127 29 29 / 13%) !important;
+}
+
+.gamescope-main button:focus-visible,
+.gamescope-main a:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 3px;
+}
+
+/* Mobile and compact tablet refinement */
+
+@media (max-width: 639px) {
+  .gs-page {
+    gap: 1.25rem;
+  }
+
+  .gs-page-title {
+    font-size: clamp(1.65rem, 7vw, 2.1rem);
+  }
+
+  .gs-dashboard-hero {
+    padding: 1.2rem;
+  }
+
+  .gs-kpi-card,
+  .gs-stat-card {
+    padding: 1rem;
+  }
+
+  .gs-prediction-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gs-prediction-form {
+    padding: 1.1rem !important;
+  }
+
+  .gs-ai-chat-header {
+    align-items: flex-start;
+  }
+
+  .gs-chat-history {
+    min-height: 360px;
+    max-height: 62dvh;
+    padding: 1rem;
+  }
+
+  .gs-message-row {
+    gap: 0.55rem;
+  }
+
+  .gs-message-avatar {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+
+  .gs-message-bubble {
+    max-width: calc(100vw - 5.5rem);
+  }
+
+  .gs-chat-composer {
+    padding: 0.85rem;
+  }
+
+  .gs-suggestion-chip {
+    max-width: 100%;
+    line-height: 1.4;
+  }
+
+  .gs-dataset-page .gs-table-panel {
+    border-radius: 1rem;
+  }
+
+  .gs-table-panel > div:first-child {
+    padding: 1rem;
+  }
+
+  .gs-dataset-page .gs-data-table {
+    min-width: 900px;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .gs-prediction-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gs-message-bubble {
+    max-width: min(100%, 60rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-kpi-card,
+  .gs-button,
+  .gs-suggestion-chip,
+  .gs-chart-card,
+  .gs-capability-card {
+    transition: none !important;
+  }
+
+  .gs-kpi-card:hover,
+  .gs-suggestion-chip:hover {
+    transform: none !important;
+  }
+}
+
+/* Higher-specificity page surfaces: win over shared utility selectors. */
+.gamescope-main .gs-page .gs-chart-card,
+.gamescope-main .gs-page .gs-panel,
+.gamescope-main .gs-page .gs-filter-panel,
+.gamescope-main .gs-page .gs-table-panel,
+.gamescope-main .gs-page .gs-capability-card,
+.gamescope-main .gs-page .gs-ai-chat-panel {
+  border-color: rgb(76 105 148 / 43%) !important;
+  background:
+    linear-gradient(145deg, rgb(21 38 64 / 96%), rgb(13 24 42 / 96%)) !important;
+}
+
+.gamescope-main .gs-page .gs-kpi-card,
+.gamescope-main .gs-page .gs-stat-card {
+  border-color: color-mix(in srgb, var(--gs-accent) 34%, #293d5b) !important;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--gs-accent) 10%, #14243d), #101b30 75%) !important;
+}
+
+.gamescope-main .gs-page .gs-dashboard-hero {
+  border-color: rgb(34 211 238 / 25%) !important;
+  background:
+    radial-gradient(circle at 88% 12%, rgb(167 139 250 / 18%), transparent 17rem),
+    radial-gradient(circle at 4% 100%, rgb(34 211 238 / 12%), transparent 22rem),
+    linear-gradient(112deg, #142b48 0%, #10213a 54%, #101a30 100%) !important;
+}
+
+.gamescope-main .gs-page .gs-prediction-banner {
+  border-color: rgb(59 130 246 / 34%) !important;
+  background:
+    radial-gradient(circle at 4% 50%, rgb(34 211 238 / 11%), transparent 16rem),
+    linear-gradient(110deg, rgb(21 46 78 / 96%), rgb(16 29 50 / 96%)) !important;
+}
+
+.gamescope-main .gs-page .gs-prediction-result {
+  border-color: rgb(52 211 153 / 34%) !important;
+  background:
+    radial-gradient(circle at 100% 0%, rgb(52 211 153 / 12%), transparent 17rem),
+    linear-gradient(145deg, rgb(16 51 48 / 96%), rgb(13 29 39 / 96%)) !important;
+}
+
+.gamescope-main .gs-page .gs-empty-result {
+  border-color: rgb(96 165 250 / 38%) !important;
+  background:
+    radial-gradient(circle at 50% 30%, rgb(59 130 246 / 11%), transparent 16rem),
+    linear-gradient(145deg, rgb(17 31 53 / 75%), rgb(10 20 36 / 75%)) !important;
+}
+
+.gamescope-main .gs-page .gs-model-details {
+  border-color: rgb(167 139 250 / 25%) !important;
+  background: linear-gradient(145deg, rgb(35 31 67 / 60%), rgb(14 25 43 / 96%)) !important;
+}
+
+.gamescope-main .gs-page .gs-ai-chat-header {
+  background:
+    radial-gradient(circle at 5% 0%, rgb(34 211 238 / 10%), transparent 18rem),
+    linear-gradient(100deg, #172a46, #111f35) !important;
+}
+
+.gamescope-main .gs-page .gs-chat-history {
+  background:
+    radial-gradient(circle at 95% 7%, rgb(167 139 250 / 5%), transparent 20rem),
+    #0b1526 !important;
+}
+
+.gamescope-main .gs-page .gs-chat-composer {
+  background: linear-gradient(180deg, #101d31, #0c1729) !important;
+}
+
+.gamescope-main .gs-page .gs-table-panel {
+  background: #0d192b !important;
+}
+
+/* GameScope visual correction patch
+   Append this file ONCE to src/index.css.
+   Fixes the undersized root typography and the sidebar positioning rule
+   that was overriding Tailwind's fixed/sticky utilities. */
+
+:root {
+  font-size: 16px !important;
+}
+
+/* Keep the sidebar as a real viewport-height panel. */
+.gamescope-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  box-sizing: border-box;
+  z-index: 50;
+}
+
+/* The nav scrolls independently; brand and status footer remain in place. */
+.gamescope-sidebar nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/* Desktop: sticky within the application shell and pinned to viewport top. */
+@media (min-width: 1024px) {
+  .gamescope-sidebar {
+    position: sticky !important;
+    top: 0 !important;
+    left: auto;
+    align-self: flex-start;
+    width: var(--gamescope-sidebar-width, 304px);
+    height: 100dvh;
+    max-height: 100dvh;
+    transform: none;
+  }
+
+  .gamescope-app-shell {
+    align-items: flex-start;
+    min-height: 100dvh;
+  }
+
+  .gamescope-main {
+    min-width: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .gs-page-title {
+    font-size: clamp(1.9rem, 2.6vw, 2.55rem) !important;
+    line-height: 1.12;
+  }
+}
+
+/* Mobile/tablet: use a fixed drawer above the page, not an in-flow panel. */
+@media (max-width: 1023px) {
+  .gamescope-sidebar {
+    position: fixed !important;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    height: 100dvh;
+    max-height: 100dvh;
+    width: min(var(--gamescope-sidebar-width, 304px), calc(100vw - 1.25rem));
+  }
+}
+
+/* Improve legibility without changing the existing content or data. */
+.gamescope-main .gs-section-heading h2 {
+  font-size: 1.05rem;
+}
+
+.gamescope-main .gs-page-intro,
+.gamescope-main .gs-section-heading p {
+  line-height: 1.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .gamescope-sidebar,
+  .gamescope-main * {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -12,6 +12,10 @@ const AnalyticsPage = lazy(
   () => import('./pages/AnalyticsPage.jsx')
 )
 
+const EDAInsightsPage = lazy(
+  () => import('./pages/EDAInsightsPage.jsx')
+)
+
 const PredictionPage = lazy(
   () => import('./pages/PredictionPage.jsx')
 )
@@ -56,6 +60,11 @@ function App() {
           <Route
             path="/analytics"
             element={<AnalyticsPage />}
+          />
+
+          <Route
+            path="/eda"
+            element={<EDAInsightsPage />}
           />
 
           <Route

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   NavLink,
   Outlet,
@@ -12,10 +12,13 @@ import {
   ChevronRight,
   Database,
   Gamepad2,
+  GripVertical,
+  Image as ImageIcon,
   LayoutDashboard,
   Menu,
   MessageSquareText,
-  X,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react'
 
 
@@ -36,6 +39,11 @@ const navigation = [
         name: 'Market Analytics',
         path: '/analytics',
         icon: BarChart3,
+      },
+      {
+        name: 'EDA Insights',
+        path: '/eda',
+        icon: ImageIcon,
       },
     ],
   },
@@ -65,6 +73,7 @@ const navigation = [
 const pageTitles = {
   '/': 'Dashboard',
   '/analytics': 'Market Analytics',
+  '/eda': 'EDA Insights',
   '/prediction': 'Sales Prediction',
   '/ai-research': 'AI Research Assistant',
   '/dataset': 'Dataset Explorer',
@@ -72,10 +81,89 @@ const pageTitles = {
 
 
 // ============================================================
+// SIDEBAR RESIZING CONFIGURATION
+// ============================================================
+
+const SIDEBAR_MIN_WIDTH = 248
+const SIDEBAR_MAX_WIDTH = 440
+const SIDEBAR_DEFAULT_WIDTH = 304
+const SIDEBAR_STORAGE_KEY = 'gamescope.sidebar.width'
+const DESKTOP_QUERY = '(min-width: 1024px)'
+
+
+function clampSidebarWidth(width) {
+  return Math.min(
+    SIDEBAR_MAX_WIDTH,
+    Math.max(SIDEBAR_MIN_WIDTH, width),
+  )
+}
+
+
+function isDesktopViewport() {
+  if (typeof window === 'undefined') {
+    return true
+  }
+
+  return window.matchMedia
+    ? window.matchMedia(DESKTOP_QUERY).matches
+    : window.innerWidth >= 1024
+}
+
+
+function getInitialSidebarOpen() {
+  return isDesktopViewport()
+}
+
+
+function getSavedSidebarWidth() {
+  try {
+    const savedWidth = window.localStorage.getItem(
+      SIDEBAR_STORAGE_KEY,
+    )
+
+    if (savedWidth === null) {
+      return SIDEBAR_DEFAULT_WIDTH
+    }
+
+    const parsedWidth = Number(savedWidth)
+
+    if (!Number.isFinite(parsedWidth)) {
+      return SIDEBAR_DEFAULT_WIDTH
+    }
+
+    return clampSidebarWidth(parsedWidth)
+  } catch {
+    return SIDEBAR_DEFAULT_WIDTH
+  }
+}
+
+
+function saveSidebarWidth(width) {
+  try {
+    window.localStorage.setItem(
+      SIDEBAR_STORAGE_KEY,
+      String(width),
+    )
+  } catch {
+    // Resizing still works when browser storage is unavailable.
+  }
+}
+
+
+// ============================================================
 // SIDEBAR
 // ============================================================
 
-function Sidebar({ open, onClose }) {
+function Sidebar({
+  open,
+  onClose,
+  onNavigate,
+  width,
+  onResizeStart,
+  onResizeMove,
+  onResizeEnd,
+  onResizeKeyDown,
+}) {
   return (
     <>
       {/* Mobile navigation backdrop */}
@@ -85,67 +173,82 @@ function Sidebar({ open, onClose }) {
           type="button"
           aria-label="Close navigation overlay"
           onClick={onClose}
-          className="fixed inset-0 z-40 cursor-default bg-black/60 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-40 cursor-default bg-slate-950/75 backdrop-blur-sm lg:hidden"
         />
       )}
 
 
-      {/* Main sidebar */}
+      {/* Main navigation panel */}
 
       <aside
         id="gamescope-sidebar"
         aria-label="Main navigation"
-        aria-hidden={!open && undefined}
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col border-r border-slate-800 bg-slate-950 shadow-2xl transition-transform duration-300 ease-out lg:static lg:translate-x-0 lg:shadow-none ${
-          open
-            ? 'translate-x-0'
-            : '-translate-x-full'
+        aria-hidden={!open}
+        inert={!open}
+        style={{
+          '--gamescope-sidebar-width': `${width}px`,
+        }}
+        className={`gamescope-sidebar fixed inset-y-0 left-0 z-50 flex w-[var(--gamescope-sidebar-width)] shrink-0 flex-col overflow-hidden border-r shadow-2xl transition-transform duration-300 ease-in-out lg:sticky lg:top-0 lg:h-[100dvh] lg:shadow-none ${
+          open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
+        {/* Desktop resize handle */}
 
-        {/* Brand */}
+        <button
+          type="button"
+          role="slider"
+          aria-label="Resize navigation sidebar"
+          aria-orientation="horizontal"
+          aria-valuemin={SIDEBAR_MIN_WIDTH}
+          aria-valuemax={SIDEBAR_MAX_WIDTH}
+          aria-valuenow={width}
+          aria-valuetext={`${width} pixels`}
+          title="Drag to resize sidebar. Use the arrow keys to adjust its width."
+          onPointerDown={onResizeStart}
+          onPointerMove={onResizeMove}
+          onPointerUp={onResizeEnd}
+          onPointerCancel={onResizeEnd}
+          onKeyDown={onResizeKeyDown}
+          className="gamescope-sidebar-resize group absolute inset-y-0 right-0 z-20 hidden w-3 translate-x-1/2 cursor-col-resize touch-none items-center justify-center border-0 bg-transparent p-0 outline-none lg:flex"
+        >
+          <span className="flex h-12 w-1 items-center justify-center rounded-full bg-slate-700/70 transition-all duration-200 group-hover:h-16 group-hover:bg-teal-400 group-focus-visible:h-16 group-focus-visible:bg-teal-400">
+            <GripVertical
+              size={12}
+              className="absolute text-slate-300 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+            />
+          </span>
+        </button>
 
-        <div className="flex h-20 shrink-0 items-center justify-between border-b border-slate-800 px-6">
 
-          <div className="flex items-center gap-3">
+        {/* Brand and close control */}
 
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-500/20 bg-cyan-500/10 text-cyan-400">
-
-              <Gamepad2 size={23} />
-
+        <div className="gamescope-brand flex h-20 shrink-0 items-center justify-between gap-3 border-b px-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="gamescope-brand-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border text-teal-300">
+              <Gamepad2 size={24} />
             </div>
 
-
-            <div>
-
-              <h1 className="text-xl font-bold tracking-tight text-white">
+            <div className="min-w-0">
+              <h1 className="text-xl font-bold tracking-tight text-slate-100">
                 GameScope
               </h1>
 
-              <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500">
+              <p className="mt-0.5 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.19em] text-slate-500">
                 Market Intelligence
               </p>
-
             </div>
-
           </div>
-
-
-          {/* Mobile close button */}
 
           <button
             type="button"
             onClick={onClose}
             aria-label="Close sidebar"
-            className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-white lg:hidden"
+            title="Close sidebar"
+            className="shrink-0 rounded-lg border border-slate-700/60 bg-slate-900/50 p-2 text-slate-400 transition-all duration-200 hover:border-rose-400/30 hover:bg-rose-400/10 hover:text-rose-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-400 lg:hidden"
           >
-
-            <X size={20} />
-
+            <PanelLeftClose size={18} />
           </button>
-
         </div>
-
 
 
         {/* Navigation links */}
@@ -154,75 +257,62 @@ function Sidebar({ open, onClose }) {
           aria-label="Workspace modules"
           className="flex-1 space-y-8 overflow-y-auto px-4 py-7"
         >
-
           {navigation.map((group) => (
-
             <div key={group.label}>
-
-              <p className="mb-3 px-3 text-[10px] font-bold tracking-[0.2em] text-slate-600">
+              <p className="mb-3 px-3 text-[10px] font-bold tracking-[0.2em] text-slate-500">
                 {group.label}
               </p>
 
-
-              <div className="space-y-1">
-
+              <div className="space-y-1.5">
                 {group.items.map((item) => {
-
                   const Icon = item.icon
 
                   return (
-
                     <NavLink
                       key={item.path}
                       to={item.path}
                       end={item.path === '/'}
-                      onClick={onClose}
+                      onClick={onNavigate}
                       className={({ isActive }) =>
-                        `group flex min-h-11 items-center gap-3 rounded-xl border px-3 py-3 text-sm font-medium transition-all duration-200 ${
+                        `gamescope-nav-link group relative flex min-h-11 items-center gap-3 rounded-xl border px-3 py-3 text-sm font-medium transition-all duration-200 ${
                           isActive
-                            ? 'border-cyan-500/20 bg-cyan-500/10 text-cyan-300 shadow-sm shadow-cyan-950/20'
-                            : 'border-transparent text-slate-400 hover:border-slate-800 hover:bg-slate-900 hover:text-white'
+                            ? 'is-active border-teal-400/20 bg-teal-400/10 text-teal-200 shadow-sm shadow-teal-950/20'
+                            : 'border-transparent text-slate-400 hover:translate-x-0.5 hover:border-slate-700/70 hover:bg-slate-800/60 hover:text-slate-100'
                         }`
                       }
                     >
-
-                      <Icon size={19} className="shrink-0" />
+                      <Icon
+                        size={19}
+                        strokeWidth={1.8}
+                        className="shrink-0"
+                      />
 
                       <span className="min-w-0 flex-1">
                         {item.name}
                       </span>
 
+                      <ChevronRight
+                        size={15}
+                        className="shrink-0 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-60"
+                      />
                     </NavLink>
-
                   )
-
                 })}
-
               </div>
-
             </div>
-
           ))}
-
         </nav>
-
 
 
         {/* Sidebar footer */}
 
-        <div className="shrink-0 border-t border-slate-800 p-5">
-
-          <div className="flex items-center gap-3 rounded-xl border border-slate-800/70 bg-slate-900 p-3">
-
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400">
-
+        <div className="gamescope-sidebar-footer shrink-0 border-t p-4">
+          <div className="flex items-center gap-3 rounded-xl border border-slate-700/60 bg-slate-900/70 p-3">
+            <div className="gamescope-status-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-emerald-300">
               <Activity size={19} />
-
             </div>
 
-
             <div className="min-w-0">
-
               <p className="text-xs font-semibold text-slate-200">
                 GameScope Platform
               </p>
@@ -230,15 +320,16 @@ function Sidebar({ open, onClose }) {
               <p className="mt-0.5 text-[11px] text-slate-500">
                 Intelligence workspace
               </p>
-
             </div>
 
+            <span
+              className="gamescope-status-dot ml-auto h-2 w-2 shrink-0 rounded-full bg-emerald-400"
+              aria-label="Interface active"
+              title="Interface active"
+            />
           </div>
-
         </div>
-
       </aside>
-
     </>
   )
 }
@@ -248,94 +339,81 @@ function Sidebar({ open, onClose }) {
 // TOPBAR
 // ============================================================
 
-function Topbar({ onMenuClick, sidebarOpen }) {
-
+function Topbar({ onMenuClick, onNavigate, sidebarOpen }) {
   const location = useLocation()
-
-  const currentPage =
-    pageTitles[location.pathname] || 'GameScope'
-
+  const currentPage = pageTitles[location.pathname] || 'GameScope'
 
   return (
-
-    <header className="sticky top-0 z-30 flex h-20 shrink-0 items-center justify-between border-b border-slate-800 bg-slate-950/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
-
+    <header className="gamescope-topbar sticky top-0 z-30 flex h-20 shrink-0 items-center justify-between border-b px-4 backdrop-blur-xl sm:px-6 lg:px-8">
       <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-
-
-        {/* Mobile menu button */}
+        {/* Desktop and mobile sidebar toggle */}
 
         <button
           type="button"
           onClick={onMenuClick}
-          aria-label="Open navigation"
+          aria-label={sidebarOpen ? 'Collapse navigation sidebar' : 'Expand navigation sidebar'}
           aria-controls="gamescope-sidebar"
           aria-expanded={sidebarOpen}
-          className="shrink-0 rounded-lg border border-slate-800 bg-slate-900 p-2 text-slate-300 transition hover:border-cyan-500/30 hover:bg-slate-800 hover:text-cyan-300 lg:hidden"
+          title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+          className="shrink-0 rounded-xl border border-slate-700/70 bg-slate-900/80 p-2.5 text-slate-300 shadow-sm transition-all duration-200 hover:border-teal-400/40 hover:bg-teal-400/10 hover:text-teal-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-400"
         >
-
-          <Menu size={20} />
-
+          <span className="hidden lg:inline-flex">
+            {sidebarOpen ? <PanelLeftClose size={19} /> : <PanelLeftOpen size={19} />}
+          </span>
+          <span className="inline-flex lg:hidden">
+            <Menu size={19} />
+          </span>
         </button>
 
-
-
-        {/* Breadcrumb */}
+        {/* Clickable breadcrumb */}
 
         <div className="min-w-0">
-
-          <div className="flex items-center gap-1.5 text-xs text-slate-500 sm:gap-2">
-
-            <span className="shrink-0">
+          <div className="flex items-center gap-1.5 text-xs sm:gap-2">
+            <NavLink
+              to="/"
+              end
+              onClick={onNavigate}
+              className="gamescope-breadcrumb-link shrink-0 font-medium text-slate-400 transition-colors hover:text-teal-300"
+            >
               Workspace
-            </span>
+            </NavLink>
 
             <ChevronRight
               size={13}
-              className="shrink-0"
+              className="shrink-0 text-slate-600"
             />
 
-            <span className="truncate text-cyan-400">
+            <span
+              aria-current="page"
+              className="truncate font-semibold text-teal-300"
+            >
               {currentPage}
             </span>
-
           </div>
 
-
-          <p className="mt-1 truncate text-sm font-semibold text-white sm:text-base">
+          <p className="mt-1 truncate text-sm font-semibold tracking-tight text-slate-100 sm:text-base">
             {currentPage}
           </p>
-
         </div>
-
       </div>
 
 
-
-      {/* Desktop workspace label */}
+      {/* Desktop workspace identity */}
 
       <div className="hidden items-center gap-3 sm:flex">
-
-        <div className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-slate-400">
-
+        <div className="rounded-lg border border-slate-700/60 bg-slate-900/60 px-3 py-2 text-xs font-medium text-slate-400">
           Video Game Market Intelligence
-
         </div>
-
 
         <div
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-cyan-500/20 bg-cyan-500/10 text-xs font-bold text-cyan-300"
+          className="gamescope-user-mark flex h-9 w-9 items-center justify-center rounded-full border text-xs font-bold text-teal-200"
           aria-label="GameScope workspace"
+          title="GameScope workspace"
         >
-
           GS
-
         </div>
-
       </div>
-
     </header>
-
   )
 }
 
@@ -346,48 +424,165 @@ function Topbar({ onMenuClick, sidebarOpen }) {
 
 export default function AppLayout() {
   const location = useLocation()
+  const [sidebarOpen, setSidebarOpen] = useState(getInitialSidebarOpen)
 
-  // Track the route associated with the sidebar state.
-  // A route change automatically makes the drawer closed.
-  const [sidebarState, setSidebarState] = useState({
-    pathname: location.pathname,
-    open: false,
-  })
+  // Persisted, adjustable sidebar width.
+  const [sidebarWidth, setSidebarWidth] = useState(getSavedSidebarWidth)
+  const sidebarWidthRef = useRef(sidebarWidth)
+  const resizeSessionRef = useRef(null)
 
-  const sidebarOpen =
-    sidebarState.pathname === location.pathname &&
-    sidebarState.open
 
-  function openSidebar() {
-    setSidebarState({
-      pathname: location.pathname,
-      open: true,
-    })
+  function updateSidebarWidth(nextWidth) {
+    const safeWidth = clampSidebarWidth(nextWidth)
+
+    sidebarWidthRef.current = safeWidth
+    setSidebarWidth(safeWidth)
+
+    return safeWidth
   }
+
+
+  function toggleSidebar() {
+    setSidebarOpen((current) => !current)
+  }
+
 
   function closeSidebar() {
-    setSidebarState({
-      pathname: location.pathname,
-      open: false,
-    })
+    setSidebarOpen(false)
   }
 
-  // Lock background scrolling and support Escape to close.
+
+  function handleNavigation() {
+    // Keep the desktop workspace persistent; close the mobile drawer
+    // after a module has been selected.
+    if (!isDesktopViewport()) {
+      closeSidebar()
+    }
+  }
+
+
+  // Keep the default navigation state sensible when crossing the
+  // desktop/mobile breakpoint. The user can still manually toggle it.
+
   useEffect(() => {
-    if (!sidebarOpen) {
+    const mediaQuery = window.matchMedia(DESKTOP_QUERY)
+
+    function handleBreakpointChange(event) {
+      setSidebarOpen(event.matches)
+    }
+
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener('change', handleBreakpointChange)
+      return () => mediaQuery.removeEventListener('change', handleBreakpointChange)
+    }
+
+    mediaQuery.addListener(handleBreakpointChange)
+    return () => mediaQuery.removeListener(handleBreakpointChange)
+  }, [])
+
+
+  // Mobile navigation closes from the link click handlers. This avoids
+  // synchronously setting React state from a route-change effect.
+
+
+  // Begin pointer-based resizing.
+
+  function handleResizeStart(event) {
+    if (event.button !== 0) {
+      return
+    }
+
+    event.preventDefault()
+
+    resizeSessionRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startWidth: sidebarWidthRef.current,
+    }
+
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+
+  // Move the sidebar's right edge. Moving right increases its width.
+
+  function handleResizeMove(event) {
+    const session = resizeSessionRef.current
+
+    if (!session || session.pointerId !== event.pointerId) {
+      return
+    }
+
+    const distance = event.clientX - session.startX
+
+    updateSidebarWidth(session.startWidth + distance)
+  }
+
+
+  // Save the new width when resizing finishes.
+
+  function handleResizeEnd(event) {
+    const session = resizeSessionRef.current
+
+    if (!session || session.pointerId !== event.pointerId) {
+      return
+    }
+
+    resizeSessionRef.current = null
+    saveSidebarWidth(sidebarWidthRef.current)
+  }
+
+
+  // Keyboard accessibility for the resize control.
+
+  function handleResizeKeyDown(event) {
+    const currentWidth = sidebarWidthRef.current
+    const step = 16
+    let nextWidth = currentWidth
+
+    switch (event.key) {
+      case 'ArrowRight':
+      case 'ArrowUp':
+        nextWidth = currentWidth + step
+        break
+
+      case 'ArrowLeft':
+      case 'ArrowDown':
+        nextWidth = currentWidth - step
+        break
+
+      case 'Home':
+        nextWidth = SIDEBAR_MIN_WIDTH
+        break
+
+      case 'End':
+        nextWidth = SIDEBAR_MAX_WIDTH
+        break
+
+      default:
+        return
+    }
+
+    event.preventDefault()
+    const safeWidth = updateSidebarWidth(nextWidth)
+    saveSidebarWidth(safeWidth)
+  }
+
+
+  // Lock background scrolling and support Escape while the mobile
+  // navigation drawer is open. Desktop scrolling remains unaffected.
+
+  useEffect(() => {
+    if (!sidebarOpen || isDesktopViewport()) {
       return undefined
     }
 
     const previousOverflow = document.body.style.overflow
-
     document.body.style.overflow = 'hidden'
 
     function handleKeyDown(event) {
       if (event.key === 'Escape') {
-        setSidebarState({
-          pathname: location.pathname,
-          open: false,
-        })
+        setSidebarOpen(false)
       }
     }
 
@@ -397,28 +592,62 @@ export default function AppLayout() {
       document.body.style.overflow = previousOverflow
       window.removeEventListener('keydown', handleKeyDown)
     }
-  }, [sidebarOpen, location.pathname])
+  }, [sidebarOpen])
+
 
   return (
-    <div className="flex min-h-screen bg-slate-950 text-slate-100">
-      <Sidebar
-        open={sidebarOpen}
-        onClose={closeSidebar}
-      />
+    <div className="gamescope-app-shell flex min-h-screen text-slate-100">
+      {/* Main application content */}
 
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         <Topbar
-          onMenuClick={openSidebar}
+          onMenuClick={toggleSidebar}
+          onNavigate={handleNavigation}
           sidebarOpen={sidebarOpen}
         />
 
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
-          <Outlet />
+        <main className="gamescope-main min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
+          <div
+            key={location.pathname}
+            className="gamescope-page-transition"
+          >
+            <Outlet />
+          </div>
         </main>
 
-        <footer className="border-t border-slate-800 px-4 py-5 text-center text-xs text-slate-600 sm:px-6">
+        <footer className="gamescope-footer border-t px-4 py-5 text-center text-xs text-slate-500 sm:px-6">
           GameScope | Video Game Market Intelligence
         </footer>
+      </div>
+
+
+      {/*
+        The wrapper uses display: contents on mobile so the sidebar
+        remains fixed above the page. On desktop it becomes a flex item
+        whose width animates between the saved width and zero. This
+        removes the empty strip when the sidebar is collapsed.
+      */}
+
+      <div
+        className={`contents lg:order-first lg:block lg:shrink-0 lg:self-stretch lg:overflow-clip lg:transition-[width] lg:duration-300 lg:ease-in-out ${
+          sidebarOpen
+            ? 'lg:w-[var(--gamescope-sidebar-width)]'
+            : 'lg:w-0'
+        }`}
+        style={{
+          '--gamescope-sidebar-width': `${sidebarWidth}px`,
+        }}
+      >
+        <Sidebar
+          open={sidebarOpen}
+          onClose={closeSidebar}
+          onNavigate={handleNavigation}
+          width={sidebarWidth}
+          onResizeStart={handleResizeStart}
+          onResizeMove={handleResizeMove}
+          onResizeEnd={handleResizeEnd}
+          onResizeKeyDown={handleResizeKeyDown}
+        />
       </div>
     </div>
   )

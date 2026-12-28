@@ -419,9 +419,17 @@ def predict(
 @app.post(
     "/api/ask",
     response_model=AskResponse,
+    response_model_exclude={
+        "sources",
+        "retrieved_documents",
+        "citation_ids",
+        "model",
+        "answer_method",
+    },
     tags=["RAG Assistant"],
     summary="Ask a video game market intelligence question",
 )
+
 def ask(
     request: AskRequest,
     services: GameScopeServices = Depends(get_services),
