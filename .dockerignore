@@ -1,0 +1,34 @@
+# Git
+.git
+.git/**
+
+# Secrets - never send environment files into Docker
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Python caches and virtual environments
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+.venv
+venv
+env
+
+# Locally generated FAISS index - rebuilt during image build
+GameScope/vectorstore/
+GameScope/.vectorstore_build_tmp/
+GameScope/.vectorstore_previous/
+
+# Frontend dependencies and local production output
+GameScope/frontend/node_modules/
+GameScope/frontend/dist/
+GameScope/frontend/
+
+# Logs and temporary files
+**/*.log
+**/*.tmp
+**/.DS_Store
