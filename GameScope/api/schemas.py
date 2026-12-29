@@ -250,4 +250,11 @@ class AskResponse(StrictBaseModel):
 
     model: str | None = None
 
-    answer_method: Literal["rag", "analytics"] = "rag"
+    answer_method: Literal[
+    "rag",
+    "analytics",
+    "assistant",
+    "conversation",
+    "out_of_scope",
+    "clarification",
+] = "rag"

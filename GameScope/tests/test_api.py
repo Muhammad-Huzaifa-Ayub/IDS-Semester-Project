@@ -97,7 +97,7 @@ class FakeServices:
             question=request.question,
             answer=(
                 "Action had the highest global sales, "
-                "at 1745.27 million [S1]."
+                "at 1745.27 million."
             ),
             sources=[source],
             retrieved_documents=1,
@@ -287,11 +287,12 @@ def test_ask_endpoint(api_client):
     body = response.json()
 
     assert body["answer"]
-    assert body["retrieved_documents"] == 1
-    assert body["citation_ids"] == ["S1"]
-    assert body["sources"][0]["source_file"] == (
-        "reports/tables/genre_sales.csv"
+    assert body["question"] == (
+        "Which video game genre had the highest global sales?"
     )
+    assert set(body.keys()) == {"question", "answer"}
+    assert "[S1]" not in body["answer"]
+    assert "source_file" not in body
 
 
 def test_ask_rejects_blank_question(api_client):

@@ -18,10 +18,9 @@ def test_publisher_market_performance_uses_full_dataset():
     assert result.answer_method == "analytics"
     assert result.model is None
     assert result.retrieved_documents == 0
-    assert result.citation_ids == ["S1"]
-    assert result.sources[0].source_file == (
-        "data/processed/cleaned_games.csv"
-    )
+    assert result.citation_ids == []
+    assert result.sources == []
+    assert result.retrieved_documents == 0
 
     assert "Nintendo" in result.answer
     assert "1,788.81 million" in result.answer
