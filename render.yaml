@@ -11,7 +11,7 @@ services:
     region: singapore
     branch: main
 
-    dockerfilePath: ./Dockerfile
+    dockerfilePath: ./Dockerfile.backend
     dockerContext: .
 
     healthCheckPath: /api/health
