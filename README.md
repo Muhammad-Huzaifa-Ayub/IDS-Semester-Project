@@ -20,6 +20,8 @@
   <img alt="Vite" src="https://img.shields.io/badge/Build-Vite-646CFF?logo=vite&logoColor=white" />
   <img alt="Tailwind CSS" src="https://img.shields.io/badge/Styles-Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white" />
   <img alt="Railway" src="https://img.shields.io/badge/Deployed_on-Railway-8B5CF6?logo=railway&logoColor=white" />
+  <img alt="MIT License" src="https://img.shields.io/badge/License-MIT-green.svg" />
+  <img alt="API version 1.0.0" src="https://img.shields.io/badge/API_Version-1.0.0-blue.svg" />
 </p>
 
 ---
@@ -30,6 +32,7 @@
 - [Features](#features)
 - [Screenshots and Preview](#screenshots-and-preview)
 - [Technology Stack](#technology-stack)
+- [Versioning and Releases](#versioning-and-releases)
 - [Architecture](#architecture)
 - [Repository Structure](#repository-structure)
 - [Getting Started](#getting-started)
@@ -190,6 +193,10 @@ The complete sets of committed images are available in:
 - **Model storage:** The trained Random Forest pipeline is stored as a Joblib artifact in <code>GameScope/models/</code>.
 - **Authentication:** No user login, account system, or API authentication layer is implemented in the current codebase.
 - **External service:** Groq is used for AI answer generation. Its API key is read by the backend and must not be exposed in frontend code.
+
+## Versioning and Releases
+
+The FastAPI application currently declares API version **1.0.0** in its application metadata. This is the API version exposed by the backend; it should not be confused with a published GitHub release tag. A GitHub release and matching `v1.0.0` tag have not yet been published.
 
 ## Architecture
 
@@ -832,7 +839,9 @@ Please keep changes aligned with the current historical-data scope. Claims about
 
 ## License
 
-No <code>LICENSE</code> file is present in the repository at the time this README was reviewed. The project should therefore **not** be treated as having an open-source license. Public visibility on GitHub does not by itself grant permission to reuse, distribute, or modify the code. Contact the repository owner for permission until a license is added.
+GameScope is distributed under the **MIT License**. See the [`LICENSE`](LICENSE) file for the complete license text.
+
+The MIT License permits use, copying, modification, merging, publishing, distribution, sublicensing, and sale of copies, subject to including the copyright and permission notice. The software is provided “as is”, without warranty.
 
 ## Acknowledgements
 
